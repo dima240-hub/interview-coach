@@ -1,0 +1,142 @@
+# CLAUDE.md
+
+This file gives Claude context for working in this repository.
+
+## Project overview
+
+**AI Interview Coach** helps candidates prepare for technical job interviews. The user pastes or uploads their CV and a job description, and the app:
+
+1. Generates tailored interview questions (technical, behavioral, experience-based).
+2. Runs a mock interview as a streaming chat.
+3. Returns structured feedback: scores per category, weak points, a model answer.
+4. Stores session history and shows progress over time.
+5. On mobile, turns mistakes into flashcards for practice on the go.
+
+This is a **portfolio project**. Code quality, readability and clear architecture matter more than feature count.
+
+## Working with me
+
+I am a frontend developer refreshing my skills for interviews. When helping:
+
+- Work in **small steps**. Do one thing, then stop and let me review.
+- **Explain the why** behind decisions, especially Next.js concepts (Server vs Client Components, route handlers, Server Actions, caching).
+- Do not generate large amounts of code at once unless I ask for it.
+- Prefer simple, idiomatic solutions over clever ones.
+- Ask before adding new dependencies.
+
+## Tech stack
+
+| Area | Technology |
+|---|---|
+| Monorepo | pnpm workspaces |
+| Web | Next.js (App Router), React, TypeScript |
+| Mobile | React Native with Expo, Expo Router (later phase) |
+| Styling | Tailwind CSS (web), NativeWind (mobile) |
+| Backend | Next.js route handlers + Server Actions (Node.js) |
+| AI | Claude via Vercel AI SDK (`ai` + `@ai-sdk/anthropic`) |
+| Validation | Zod (shared between client, server and mobile) |
+| Database | PostgreSQL + Prisma |
+| Auth | Auth.js |
+| Testing | Vitest (unit), Playwright (e2e) |
+| CI | GitHub Actions |
+| Deployment | **Not decided yet.** Focus on frontend and backend running locally first. |
+
+## Repository structure
+
+```
+interview-coach/
+├── apps/
+│   ├── web/                 # Next.js app: UI + API
+│   │   ├── src/app/         # routes, layouts, route handlers (app/api/*)
+│   │   ├── src/components/  # UI components
+│   │   ├── src/lib/         # ai.ts, db.ts, auth.ts, utilities
+│   │   └── prisma/          # schema.prisma, migrations
+│   └── mobile/              # Expo app (later phase)
+├── packages/
+│   └── shared/              # Zod schemas, TS types, constants, prompts
+├── pnpm-workspace.yaml
+└── README.md
+```
+
+## Commands
+
+```bash
+pnpm install                     # install all workspace dependencies
+pnpm --filter web dev            # run the web app at http://localhost:3000
+pnpm --filter web build          # production build
+pnpm --filter web lint           # lint
+pnpm --filter web exec tsc --noEmit   # type check
+pnpm --filter web test           # unit tests (once Vitest is set up)
+```
+
+## Code conventions
+
+- **TypeScript strict mode.** No `any`. Infer types from Zod schemas with `z.infer`.
+- **Server Components by default.** Add `"use client"` only when a component needs state, effects or event handlers. Keep client components small and push them down the tree.
+- **Validate every input on the server** with Zod, even if the client already validated it.
+- **File names:** `kebab-case.tsx`. **Component names:** `PascalCase`.
+- **Imports:** use the `@/*` alias inside `apps/web`.
+- **Styling:** Tailwind utility classes. Keep markup semantic and accessible (labels for inputs, proper headings, keyboard support).
+- **Commits:** Conventional Commits, e.g. `feat(web): ...`, `fix(web): ...`, `chore: ...`.
+
+## AI integration rules
+
+- **API keys live only on the server** (`.env.local`, route handlers, Server Actions). Never expose them to the browser or the mobile app.
+- **Single entry point for models:** `src/lib/ai.ts` exports a `getModel()` helper. Other code must not import the provider directly. This keeps the option to add OpenAI later without rewriting features.
+- **Structured output:** for questions and feedback, use `generateText` with `Output.object({ schema })` and Zod schemas from `packages/shared`.
+- **Streaming:** the mock interview chat uses `streamText` on the server and `useChat` on the client.
+- **Prompts** live in `packages/shared/prompts/` as typed functions, not as inline strings scattered across the code.
+- **Error handling:** every AI call is wrapped in `try/catch`, logged on the server, and shown to the user as a friendly message.
+- **Model IDs** come from environment variables, never hardcoded.
+- During development, prefer a cheaper model (Haiku) to keep API costs low.
+
+## Environment variables
+
+```bash
+# apps/web/.env.local  (never commit this file)
+ANTHROPIC_API_KEY=
+ANTHROPIC_MODEL=
+DATABASE_URL=
+AUTH_SECRET=
+```
+
+Keep `apps/web/.env.example` in git with the same keys and empty values.
+
+## Data model (draft)
+
+```
+User              id, email, name, createdAt
+Profile           id, userId, cvText, updatedAt
+InterviewSession  id, userId, jobTitle, jobDescription, model,
+                  status (active | completed), createdAt
+Question          id, sessionId, category (technical | behavioral | experience),
+                  difficulty (easy | medium | hard), text, whatTheyLookFor
+Message           id, sessionId, role (user | assistant), content, createdAt
+Feedback          id, sessionId, overallScore, scoresByCategory (json),
+                  weakPoints (json), modelAnswer
+Flashcard         id, userId, front, back, sourceSessionId, nextReviewAt
+```
+
+## Roadmap
+
+Current focus: **frontend + backend running locally.**
+
+1. Monorepo setup + Next.js app running locally
+2. CV + job description form (UI only)
+3. Route handler that validates input with Zod
+4. Connect to Claude and render generated questions
+5. Mock interview chat with streaming
+6. Structured feedback at the end of a session
+7. Prisma + PostgreSQL + auth + session history
+8. `packages/shared` with shared schemas and types
+9. Progress dashboard + tool calling for flashcards
+10. Expo mobile app: login, flashcards, notifications
+11. Tests, CI, README with demo GIF
+12. Deployment (to be decided)
+
+## Do not
+
+- Do not commit `.env*.local` files or API keys.
+- Do not call the Claude API from client components.
+- Do not add Kubernetes or other heavy infrastructure; this is a portfolio project.
+- Do not refactor unrelated code while working on a task.
