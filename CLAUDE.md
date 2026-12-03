@@ -140,3 +140,36 @@ Current focus: **frontend + backend running locally.**
 - Do not call the Claude API from client components.
 - Do not add Kubernetes or other heavy infrastructure; this is a portfolio project.
 - Do not refactor unrelated code while working on a task.
+
+## Agent skills
+
+### Issue tracker
+
+Local Markdown: specs and tickets live in `.scratch/<feature>/`. See `docs/agents/issue-tracker.md`.
+
+### Domain docs
+
+Single-context: `GLOSSARY.md` + `docs/adr/` at the repo root. See `docs/agents/domain.md`.
+
+### Feature workflow
+
+Every feature (a roadmap step or user story) goes through these steps in order:
+
+1. `/grill-with-docs`: interview to settle the decisions. Writes `GLOSSARY.md` terms and ADRs in `docs/adr/` as they come up. Use `/grill-me` for small decisions that need no docs.
+2. `/to-spec`: turn that conversation into `.scratch/<feature>/spec.md`. It asks nothing, so the grilling must come first.
+3. `/to-tickets`: split the spec into `.scratch/<feature>/issues/NN-<slug>.md`, each with its blocking edges.
+4. `/implement`: one session per ticket. It ends with `matt-code-review`.
+5. One commit for the whole story, after all its tickets are done.
+
+For work too big for one session (e.g. roadmap step 7: Prisma + auth + history), start with `/wayfinder` instead.
+
+### Code review
+
+Matt's `code-review` skill may be installed as `matt-code-review`, because Claude Code's built-in `/code-review` shadows the name. Whenever one of his skills (`implement`, `implement-spec`, `tdd`, `ask-matt`, `retro`) says `code-review`, run Matt's skill under whichever name it has. The built-in `/code-review` runs only when the user types it.
+
+When it reports findings, from either axis (Standards and Spec):
+
+- One ranked list per axis, most critical first: `N. [Confidence: NN%] <one-line issue> — <why it matters, file:line>`.
+- Confidence is the honest estimate that it's a real, worth-fixing issue. Report doubtful findings at low confidence instead of dropping them; a 30% finding is still listed.
+- Say so explicitly when a category turned up nothing.
+- Never fix critical findings yourself. Only mechanical smells (unused imports, dead code, formatting) may be fixed directly, listed separately under "Auto-fixed".
