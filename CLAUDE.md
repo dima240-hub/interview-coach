@@ -48,7 +48,8 @@ interview-coach/
 ├── apps/
 │   ├── web/                 # Next.js app: UI + API
 │   │   ├── src/app/         # routes, layouts, route handlers (app/api/*)
-│   │   ├── src/components/  # UI components
+│   │   ├── src/components/  # UI components, one folder each
+│   │   ├── src/hooks/       # reusable React hooks
 │   │   ├── src/lib/         # ai.ts, db.ts, auth.ts, utilities
 │   │   └── prisma/          # schema.prisma, migrations
 │   └── mobile/              # Expo app (later phase)
@@ -75,6 +76,15 @@ pnpm --filter web test           # unit tests (once Vitest is set up)
 - **Server Components by default.** Add `"use client"` only when a component needs state, effects or event handlers. Keep client components small and push them down the tree.
 - **Validate every input on the server** with Zod, even if the client already validated it.
 - **File names:** `kebab-case.tsx`. **Component names:** `PascalCase`.
+- **Components:** one component per file, each in its own folder `src/components/<name>/`:
+  - `<name>.tsx`: the component.
+  - `<name>.model.ts`: its props type, plus its constants and helpers. A helper other components need (e.g. `fieldErrorProps`) is part of the component's API: export it from `index.ts`.
+  - `index.ts`: re-exports the component, so imports read `@/components/<name>`.
+  - The component's form action and its test sit in the same folder: `<name>-action.ts`, `<name>-action.test.ts`.
+  - A component used by several features takes generic props, so it imports nothing from a feature.
+- **Hooks:** one per file, `src/hooks/use-<name>.ts`.
+- **Tests:** `<file>.test.ts` next to the file under test.
+- **Route folders** in `src/app/` hold only Next.js route files (`page.tsx`, `layout.tsx`, `route.ts`, ...); UI lives in `src/components/`.
 - **Imports:** use the `@/*` alias inside `apps/web`.
 - **Styling:** Tailwind utility classes. Keep markup semantic and accessible (labels for inputs, proper headings, keyboard support).
 - **Commits:** Conventional Commits, e.g. `feat(web): ...`, `fix(web): ...`, `chore: ...`.
@@ -169,7 +179,7 @@ Matt's `code-review` skill may be installed as `matt-code-review`, because Claud
 
 When it reports findings, from either axis (Standards and Spec):
 
-- One ranked list per axis, most critical first: `N. [Confidence: NN%] <one-line issue> — <why it matters, file:line>`.
+- One ranked list per axis, most critical first: `N. [Confidence: NN%] <one-line issue> — <why it matters, file:line>`, then an indented line `Fix: <the concrete change you would make>` (or `Fix: none needed, because …` when it should stay as is).
 - Confidence is the honest estimate that it's a real, worth-fixing issue. Report doubtful findings at low confidence instead of dropping them; a 30% finding is still listed.
 - Say so explicitly when a category turned up nothing.
 - Never fix critical findings yourself. Only mechanical smells (unused imports, dead code, formatting) may be fixed directly, listed separately under "Auto-fixed".
