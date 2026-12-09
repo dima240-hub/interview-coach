@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { submitInterviewSessionForm } from "./interview-session-form-action";
 import { initialInterviewSessionFormState } from "./interview-session-form.model";
 
@@ -22,6 +22,11 @@ function toFormData(input: Record<string, string>): FormData {
 }
 
 describe("submitInterviewSessionForm", () => {
+  // Restores spies even when a test fails before reaching its end.
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
   it("returns a success state with the submitted values", async () => {
     const submit = vi.fn().mockResolvedValue(undefined);
 
@@ -61,6 +66,24 @@ describe("submitInterviewSessionForm", () => {
     );
 
     expect(submit).toHaveBeenCalledWith(values);
+  });
+
+  it("returns a general error with the submitted values when the submit function throws", async () => {
+    const submit = vi.fn().mockRejectedValue(new Error("Anthropic API timeout"));
+    const consoleError = vi.spyOn(console, "error").mockImplementation(() => {});
+
+    const state = await submitInterviewSessionForm(
+      initialInterviewSessionFormState,
+      toFormData(values),
+      submit,
+    );
+
+    expect(state).toEqual({
+      status: "error",
+      values,
+      message: "Something went wrong. Please try again.",
+    });
+    expect(consoleError).toHaveBeenCalled();
   });
 
   it.each([

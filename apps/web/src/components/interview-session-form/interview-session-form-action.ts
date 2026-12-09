@@ -1,11 +1,11 @@
-import { z } from "zod";
+import { GENERAL_ERROR_MESSAGE } from "@/constants/error";
+import { readText } from "@/utils/form-data";
 import {
   type InterviewSessionInput,
   interviewSessionInputSchema,
-} from "@/lib/interview-session-input";
+} from "@/schemas/interview-session-input";
+import { toFieldErrors } from "@/utils/zod-errors";
 import {
-  fieldNames,
-  type InterviewSessionFieldErrors,
   type InterviewSessionFormState,
   mapFields,
 } from "./interview-session-form.model";
@@ -14,11 +14,6 @@ type SubmitInterviewSession = (input: InterviewSessionInput) => Promise<void>;
 
 const placeholderSubmit: SubmitInterviewSession = () =>
   new Promise((resolve) => setTimeout(resolve, 1000));
-
-function readText(formData: FormData, name: string): string {
-  const value = formData.get(name);
-  return typeof value === "string" ? value : "";
-}
 
 export async function submitInterviewSessionForm(
   _previousState: InterviewSessionFormState,
@@ -32,16 +27,12 @@ export async function submitInterviewSessionForm(
     return { status: "invalid", values, errors: toFieldErrors(result.error) };
   }
 
-  await submit(result.data);
+  try {
+    await submit(result.data);
+  } catch (error) {
+    console.error("Interview Session submit failed:", error);
+    return { status: "error", values, message: GENERAL_ERROR_MESSAGE };
+  }
 
   return { status: "success", values: result.data };
-}
-
-function toFieldErrors(
-  error: z.ZodError<InterviewSessionInput>,
-): InterviewSessionFieldErrors {
-  const { fieldErrors } = z.flattenError(error);
-  return Object.fromEntries(
-    fieldNames.map((name) => [name, fieldErrors[name]?.[0]]),
-  );
 }

@@ -50,7 +50,11 @@ interview-coach/
 │   │   ├── src/app/         # routes, layouts, route handlers (app/api/*)
 │   │   ├── src/components/  # UI components, one folder each
 │   │   ├── src/hooks/       # reusable React hooks
-│   │   ├── src/lib/         # ai.ts, db.ts, auth.ts, utilities
+│   │   ├── src/lib/         # integrations only: ai.ts, db.ts, auth.ts
+│   │   ├── src/schemas/     # Zod schemas + inferred types (move to packages/shared in step 8)
+│   │   ├── src/types/       # shared TS types, no runtime code
+│   │   ├── src/constants/   # shared fixed values
+│   │   ├── src/utils/       # small pure helpers, no external services
 │   │   └── prisma/          # schema.prisma, migrations
 │   └── mobile/              # Expo app (later phase)
 ├── packages/
@@ -83,9 +87,11 @@ pnpm --filter web test           # unit tests (once Vitest is set up)
   - The component's form action and its test sit in the same folder: `<name>-action.ts`, `<name>-action.test.ts`.
   - A component used by several features takes generic props, so it imports nothing from a feature.
 - **Hooks:** one per file, `src/hooks/use-<name>.ts`.
+- **Shared code outside components**, by kind: `src/schemas/` Zod schemas, `src/types/` types only, `src/constants/` fixed values, `src/utils/` pure helpers, `src/lib/` only integrations with outside services (AI, DB, auth). Code used by a single component stays in its `<name>.model.ts`.
 - **Tests:** `<file>.test.ts` next to the file under test.
 - **Route folders** in `src/app/` hold only Next.js route files (`page.tsx`, `layout.tsx`, `route.ts`, ...); UI lives in `src/components/`.
 - **Imports:** use the `@/*` alias inside `apps/web`.
+- **Comments:** at most 2 lines each.
 - **Styling:** Tailwind utility classes. Keep markup semantic and accessible (labels for inputs, proper headings, keyboard support).
 - **Commits:** Conventional Commits, e.g. `feat(web): ...`, `fix(web): ...`, `chore: ...`.
 

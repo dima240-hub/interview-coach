@@ -1,10 +1,10 @@
 import { fieldErrorProps } from "@/components/field-error";
 import { FormField } from "@/components/form-field";
-import type { FieldErrors } from "@/lib/field-errors";
+import type { FieldErrors } from "@/types/field";
 import {
   type InterviewSessionInput,
   interviewSessionInputSchema,
-} from "@/lib/interview-session-input";
+} from "@/schemas/interview-session-input";
 
 export type InterviewSessionFieldName = keyof InterviewSessionInput;
 
@@ -23,7 +23,8 @@ export type InterviewSessionFormState =
       status: "invalid";
       values: InterviewSessionValues;
       errors: InterviewSessionFieldErrors;
-    };
+    }
+  | { status: "error"; values: InterviewSessionValues; message: string };
 
 // Builds one value per field name.
 export function mapFields(
