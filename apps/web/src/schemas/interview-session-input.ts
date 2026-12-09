@@ -7,7 +7,6 @@ const JOB_TITLE_MAX_LENGTH = 100;
 const JOB_DESCRIPTION_MIN_LENGTH = 100;
 const JOB_DESCRIPTION_MAX_LENGTH = 10_000;
 
-// Trims first, so a whitespace-only value counts as empty.
 function requiredText(label: string, min: number, max: number) {
   const format = (n: number) => n.toLocaleString("en-US");
   return z
