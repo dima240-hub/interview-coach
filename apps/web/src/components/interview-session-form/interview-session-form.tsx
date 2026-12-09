@@ -1,14 +1,17 @@
 "use client";
 
 import { useActionState, useRef } from "react";
+import { FOCUS_RING_CLASS_NAME } from "@/constants/focus-ring";
 import { useFocusFirstInvalidField } from "@/hooks/use-focus-first-invalid-field";
 import { submitInterviewSessionForm } from "./interview-session-form-action";
 import {
-  fieldClassName,
   initialInterviewSessionFormState,
   InterviewSessionField,
   interviewSessionFieldErrorProps,
 } from "./interview-session-form.model";
+
+// `resize-y`: a textarea dragged wider would cause horizontal scroll on a phone.
+const fieldClassName = `w-full resize-y rounded-md border border-black/20 bg-transparent px-3 py-2 dark:border-white/25 ${FOCUS_RING_CLASS_NAME}`;
 
 export function InterviewSessionForm() {
   const [state, formAction, isPending] = useActionState(
@@ -31,43 +34,46 @@ export function InterviewSessionForm() {
       ref={formRef}
       action={formAction}
       noValidate
-      className="flex flex-col gap-6"
+      className="grid grid-cols-1 gap-6 lg:grid-cols-2"
     >
+      {/* Markup order is the visual and tab order; no CSS reordering. */}
       <InterviewSessionField label="CV" name="cv" error={errors.cv}>
         <textarea
           id="cv"
           name="cv"
-          rows={12}
+          rows={14}
           aria-required
           {...interviewSessionFieldErrorProps("cv", errors.cv)}
           defaultValue={state.values.cv}
-          className={fieldClassName}
+          className={`${fieldClassName} lg:flex-1`}
         />
       </InterviewSessionField>
 
-      <InterviewSessionField label="Job Title" name="jobTitle" error={errors.jobTitle}>
-        <input
-          id="jobTitle"
-          name="jobTitle"
-          type="text"
-          aria-required
-          {...interviewSessionFieldErrorProps("jobTitle", errors.jobTitle)}
-          defaultValue={state.values.jobTitle}
-          className={fieldClassName}
-        />
-      </InterviewSessionField>
+      <div className="flex flex-col gap-6">
+        <InterviewSessionField label="Job Title" name="jobTitle" error={errors.jobTitle}>
+          <input
+            id="jobTitle"
+            name="jobTitle"
+            type="text"
+            aria-required
+            {...interviewSessionFieldErrorProps("jobTitle", errors.jobTitle)}
+            defaultValue={state.values.jobTitle}
+            className={fieldClassName}
+          />
+        </InterviewSessionField>
 
-      <InterviewSessionField label="Job Description" name="jobDescription" error={errors.jobDescription}>
-        <textarea
-          id="jobDescription"
-          name="jobDescription"
-          rows={8}
-          aria-required
-          {...interviewSessionFieldErrorProps("jobDescription", errors.jobDescription)}
-          defaultValue={state.values.jobDescription}
-          className={fieldClassName}
-        />
-      </InterviewSessionField>
+        <InterviewSessionField label="Job Description" name="jobDescription" error={errors.jobDescription}>
+          <textarea
+            id="jobDescription"
+            name="jobDescription"
+            rows={10}
+            aria-required
+            {...interviewSessionFieldErrorProps("jobDescription", errors.jobDescription)}
+            defaultValue={state.values.jobDescription}
+            className={fieldClassName}
+          />
+        </InterviewSessionField>
+      </div>
 
       {/* Always rendered, so screen readers announce the message when it appears. */}
       <div role="alert">
@@ -81,7 +87,7 @@ export function InterviewSessionForm() {
       <button
         type="submit"
         disabled={isPending}
-        className="rounded-md bg-zinc-900 px-4 py-2 font-medium text-white disabled:opacity-60 dark:bg-zinc-100 dark:text-zinc-900"
+        className={`rounded-md bg-zinc-900 px-4 py-2 font-medium text-white disabled:opacity-60 lg:col-span-2 dark:bg-zinc-100 dark:text-zinc-900 ${FOCUS_RING_CLASS_NAME}`}
       >
         {isPending ? "Preparing…" : "Start Interview Session"}
       </button>
@@ -90,7 +96,7 @@ export function InterviewSessionForm() {
         {isPending ? "Preparing your Interview Session…" : ""}
       </p>
 
-      <p role="status">
+      <p role="status" className="lg:col-span-2">
         {!isPending && state.status === "success"
           ? "Interview Session ready"
           : ""}
