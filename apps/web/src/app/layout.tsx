@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import Link from "next/link";
+import { FOCUS_RING_CLASS_NAME } from "@/constants/focus-ring";
 import "./globals.css";
 
 const geistSans = Geist({
@@ -28,7 +29,10 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       <body className="min-h-full flex flex-col">
         <header className="border-b border-black/10 dark:border-white/15">
           <div className="mx-auto w-full max-w-5xl px-4 py-4">
-            <Link href="/" className="text-lg font-semibold">
+            <Link
+              href="/"
+              className={`rounded-sm text-lg font-semibold ${FOCUS_RING_CLASS_NAME}`}
+            >
               AI Interview Coach
             </Link>
           </div>

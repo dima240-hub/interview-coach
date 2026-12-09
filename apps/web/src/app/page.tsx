@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { FOCUS_RING_CLASS_NAME } from "@/constants/focus-ring";
 
 export default function Home() {
   return (
@@ -13,7 +14,7 @@ export default function Home() {
       <p>
         <Link
           href="/interviews/new"
-          className="font-medium underline underline-offset-4"
+          className={`rounded-sm font-medium underline underline-offset-4 ${FOCUS_RING_CLASS_NAME}`}
         >
           Start a new Interview Session
         </Link>

@@ -39,9 +39,6 @@ export const initialInterviewSessionFormState: InterviewSessionFormState = {
   values: mapFields(() => ""),
 };
 
-export const fieldClassName =
-  "w-full rounded-md border border-black/20 bg-transparent px-3 py-2 dark:border-white/25";
-
 // FormField and fieldErrorProps pinned to this form's field names,
 // so a typo in a field name fails the type check.
 export const InterviewSessionField = FormField<InterviewSessionFieldName>;
