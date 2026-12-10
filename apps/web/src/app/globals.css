@@ -1,26 +1,63 @@
 @import "tailwindcss";
 
+/* System follows the OS; ThemeSelect sets data-theme to force Light or Dark.
+   `color-scheme` picks the side of every light-dark() token below. */
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  color-scheme: light dark;
+}
+:root[data-theme="light"] {
+  color-scheme: light;
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+}
+
+@theme {
+  /* Only these semantic colours exist, so raw palette classes (zinc-*, red-*,
+     black, white) don't compile. Monochrome except error: light-dark(light, dark). */
+  --color-*: initial;
+  --color-background: light-dark(#ffffff, #0a0a0a);
+  --color-surface: light-dark(#f5f5f5, #1c1c1c);
+  --color-foreground: light-dark(#171717, #ededed);
+  --color-muted: light-dark(#525252, #a3a3a3);
+  --color-border: light-dark(#8a8a8a, #737373);
+  --color-primary: light-dark(#171717, #ededed);
+  --color-primary-foreground: light-dark(#fafafa, #0a0a0a);
+  --color-primary-hover: light-dark(#404040, #d4d4d4);
+  --color-focus: light-dark(#171717, #ededed);
+  --color-error: light-dark(#b91c1c, #f87171);
+  --color-success: light-dark(#171717, #ededed);
+
+  /* The type scale: page title, body text, small text (messages). */
+  --text-*: initial;
+  --text-title: 1.875rem;
+  --text-title--line-height: 1.2;
+  --text-body: 1rem;
+  --text-body--line-height: 1.5;
+  --text-small: 0.875rem;
+  --text-small--line-height: 1.4;
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+/* Shared control styles. `focus-visible` shows the ring for keyboard focus only. */
+@utility focus-ring {
+  @apply focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus;
+}
+
+/* Inputs, textareas, selects. `resize-y`: a wider textarea scrolls sideways on a phone.
+   The invalid ring thickens the border without shifting the layout. */
+@utility field {
+  @apply resize-y rounded-md border border-border bg-background px-3 py-2 text-foreground hover:border-muted disabled:opacity-60 aria-invalid:border-error aria-invalid:ring-1 aria-invalid:ring-error focus-ring;
+}
+
+@utility button-primary {
+  @apply rounded-md bg-primary px-4 py-2 font-medium text-primary-foreground enabled:hover:bg-primary-hover disabled:opacity-60 focus-ring;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  @apply bg-background text-body text-foreground;
 }
