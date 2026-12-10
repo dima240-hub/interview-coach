@@ -11,7 +11,7 @@ export function FormField<Name extends string>({
   return (
     <div className="flex flex-col gap-2">
       <label htmlFor={name} className="font-medium">
-        {label} <span className="font-normal text-zinc-500">(required)</span>
+        {label} <span className="font-normal text-muted">(required)</span>
       </label>
       {children}
       <FieldError name={name} message={error} />

@@ -1,7 +1,6 @@
 "use client";
 
 import { useActionState, useRef } from "react";
-import { FOCUS_RING_CLASS_NAME } from "@/constants/focus-ring";
 import { useFocusFirstInvalidField } from "@/hooks/use-focus-first-invalid-field";
 import { submitInterviewSessionForm } from "./interview-session-form-action";
 import {
@@ -9,9 +8,6 @@ import {
   InterviewSessionField,
   interviewSessionFieldErrorProps,
 } from "./interview-session-form.model";
-
-// `resize-y`: a textarea dragged wider would cause horizontal scroll on a phone.
-const fieldClassName = `w-full resize-y rounded-md border border-black/20 bg-transparent px-3 py-2 dark:border-white/25 ${FOCUS_RING_CLASS_NAME}`;
 
 export function InterviewSessionForm() {
   const [state, formAction, isPending] = useActionState(
@@ -45,7 +41,7 @@ export function InterviewSessionForm() {
           aria-required
           {...interviewSessionFieldErrorProps("cv", errors.cv)}
           defaultValue={state.values.cv}
-          className={`${fieldClassName} lg:flex-1`}
+          className="field w-full lg:flex-1"
         />
       </InterviewSessionField>
 
@@ -58,7 +54,7 @@ export function InterviewSessionForm() {
             aria-required
             {...interviewSessionFieldErrorProps("jobTitle", errors.jobTitle)}
             defaultValue={state.values.jobTitle}
-            className={fieldClassName}
+            className="field w-full"
           />
         </InterviewSessionField>
 
@@ -70,7 +66,7 @@ export function InterviewSessionForm() {
             aria-required
             {...interviewSessionFieldErrorProps("jobDescription", errors.jobDescription)}
             defaultValue={state.values.jobDescription}
-            className={fieldClassName}
+            className="field w-full"
           />
         </InterviewSessionField>
       </div>
@@ -78,7 +74,7 @@ export function InterviewSessionForm() {
       {/* Always rendered, so screen readers announce the message when it appears. */}
       <div role="alert">
         {generalError && (
-          <p className="rounded-md border border-red-700/40 bg-red-50 px-3 py-2 text-red-800 dark:border-red-400/40 dark:bg-red-950 dark:text-red-200">
+          <p className="rounded-md border border-error bg-surface px-3 py-2 text-error">
             {generalError}
           </p>
         )}
@@ -87,7 +83,7 @@ export function InterviewSessionForm() {
       <button
         type="submit"
         disabled={isPending}
-        className={`rounded-md bg-zinc-900 px-4 py-2 font-medium text-white disabled:opacity-60 lg:col-span-2 dark:bg-zinc-100 dark:text-zinc-900 ${FOCUS_RING_CLASS_NAME}`}
+        className="button-primary lg:col-span-2"
       >
         {isPending ? "Preparing…" : "Start Interview Session"}
       </button>
@@ -96,7 +92,7 @@ export function InterviewSessionForm() {
         {isPending ? "Preparing your Interview Session…" : ""}
       </p>
 
-      <p role="status" className="lg:col-span-2">
+      <p role="status" className="text-success lg:col-span-2">
         {!isPending && state.status === "success"
           ? "Interview Session ready"
           : ""}
