@@ -131,7 +131,7 @@ describe("submitInterviewSessionForm", () => {
     );
 
     expect(state).toEqual({
-      status: "g",
+      status: "invalid",
       values: submitted,
       errors: {
         cv: "CV must be at least 200 characters.",
