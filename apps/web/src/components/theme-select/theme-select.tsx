@@ -17,7 +17,7 @@ export function ThemeSelect() {
         id="theme"
         value={theme}
         onChange={(event) => setTheme(parseTheme(event.target.value))}
-        className="field py-1"
+        className="py-1 field"
       >
         {themes.map((option) => (
           <option key={option} value={option}>

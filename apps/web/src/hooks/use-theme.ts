@@ -34,7 +34,9 @@ function setTheme(theme: Theme) {
     localStorage.setItem(THEME_STORAGE_KEY, theme);
   } catch {}
   applyTheme(theme);
-  listeners.forEach((onChange) => onChange());
+  for (const onChange of listeners) {
+    onChange();
+  }
 }
 
 export function useTheme() {

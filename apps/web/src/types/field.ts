@@ -1,3 +1,1 @@
-export type FieldErrors<Name extends string = string> = Partial<
-  Record<Name, string>
->;
+export type FieldErrors<Name extends string = string> = Partial<Record<Name, string>>;

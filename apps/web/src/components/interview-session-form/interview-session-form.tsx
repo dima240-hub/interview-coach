@@ -2,12 +2,12 @@
 
 import { useActionState, useRef } from "react";
 import { useFocusFirstInvalidField } from "@/hooks/use-focus-first-invalid-field";
-import { submitInterviewSessionForm } from "./interview-session-form-action";
 import {
-  initialInterviewSessionFormState,
   InterviewSessionField,
+  initialInterviewSessionFormState,
   interviewSessionFieldErrorProps,
 } from "./interview-session-form.model";
+import { submitInterviewSessionForm } from "./interview-session-form-action";
 
 export function InterviewSessionForm() {
   const [state, formAction, isPending] = useActionState(
@@ -16,14 +16,10 @@ export function InterviewSessionForm() {
   );
   const formRef = useRef<HTMLFormElement>(null);
 
-  useFocusFirstInvalidField(
-    formRef,
-    state.status === "invalid" ? state.errors : undefined,
-  );
+  useFocusFirstInvalidField(formRef, state.status === "invalid" ? state.errors : undefined);
 
   const errors = state.status === "invalid" ? state.errors : {};
-  const generalError =
-    !isPending && state.status === "error" ? state.message : undefined;
+  const generalError = !isPending && state.status === "error" ? state.message : undefined;
 
   return (
     <form
@@ -41,7 +37,7 @@ export function InterviewSessionForm() {
           aria-required
           {...interviewSessionFieldErrorProps("cv", errors.cv)}
           defaultValue={state.values.cv}
-          className="field w-full lg:flex-1"
+          className="w-full field lg:flex-1"
         />
       </InterviewSessionField>
 
@@ -54,11 +50,15 @@ export function InterviewSessionForm() {
             aria-required
             {...interviewSessionFieldErrorProps("jobTitle", errors.jobTitle)}
             defaultValue={state.values.jobTitle}
-            className="field w-full"
+            className="w-full field"
           />
         </InterviewSessionField>
 
-        <InterviewSessionField label="Job Description" name="jobDescription" error={errors.jobDescription}>
+        <InterviewSessionField
+          label="Job Description"
+          name="jobDescription"
+          error={errors.jobDescription}
+        >
           <textarea
             id="jobDescription"
             name="jobDescription"
@@ -66,7 +66,7 @@ export function InterviewSessionForm() {
             aria-required
             {...interviewSessionFieldErrorProps("jobDescription", errors.jobDescription)}
             defaultValue={state.values.jobDescription}
-            className="field w-full"
+            className="w-full field"
           />
         </InterviewSessionField>
       </div>
@@ -80,11 +80,7 @@ export function InterviewSessionForm() {
         )}
       </div>
 
-      <button
-        type="submit"
-        disabled={isPending}
-        className="button-primary lg:col-span-2"
-      >
+      <button type="submit" disabled={isPending} className="button-primary lg:col-span-2">
         {isPending ? "Preparing…" : "Start Interview Session"}
       </button>
 
@@ -93,9 +89,7 @@ export function InterviewSessionForm() {
       </p>
 
       <p role="status" className="text-success lg:col-span-2">
-        {!isPending && state.status === "success"
-          ? "Interview Session ready"
-          : ""}
+        {!isPending && state.status === "success" ? "Interview Session ready" : ""}
       </p>
     </form>
   );

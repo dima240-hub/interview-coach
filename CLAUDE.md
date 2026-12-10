@@ -37,6 +37,7 @@ I am a frontend developer refreshing my skills for interviews. When helping:
 | Validation | Zod (shared between client, server and mobile) |
 | Database | PostgreSQL + Prisma |
 | Auth | Auth.js |
+| Linting + formatting | Biome |
 | Testing | Vitest (unit), Playwright (e2e) |
 | CI | GitHub Actions |
 | Deployment | **Not decided yet.** Focus on frontend and backend running locally first. |
@@ -69,7 +70,9 @@ interview-coach/
 pnpm install                          # install all workspace dependencies
 pnpm --filter web dev                 # run the web app at http://localhost:3000
 pnpm --filter web build               # production build
-pnpm --filter web lint                # lint
+pnpm --filter web lint                # lint + format check (biome ci), changes nothing
+pnpm --filter web format              # fix formatting and safe lint issues
+pnpm --filter web sort:classes        # sort Tailwind classes (unsafe fix: review the diff)
 pnpm --filter web exec next typegen   # generate route types (needed by tsc on a fresh checkout)
 pnpm --filter web exec tsc --noEmit   # type check
 pnpm --filter web test                # unit tests (Vitest)
