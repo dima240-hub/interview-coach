@@ -66,13 +66,16 @@ interview-coach/
 ## Commands
 
 ```bash
-pnpm install                     # install all workspace dependencies
-pnpm --filter web dev            # run the web app at http://localhost:3000
-pnpm --filter web build          # production build
-pnpm --filter web lint           # lint
+pnpm install                          # install all workspace dependencies
+pnpm --filter web dev                 # run the web app at http://localhost:3000
+pnpm --filter web build               # production build
+pnpm --filter web lint                # lint
+pnpm --filter web exec next typegen   # generate route types (needed by tsc on a fresh checkout)
 pnpm --filter web exec tsc --noEmit   # type check
-pnpm --filter web test           # unit tests (once Vitest is set up)
+pnpm --filter web test                # unit tests (Vitest)
 ```
+
+CI (`.github/workflows/ci.yml`) runs lint, type check, tests and build on every push to `main` and every PR. Node's version comes from the root `.nvmrc`.
 
 ## Code conventions
 
