@@ -6,7 +6,7 @@
     "dev": "next dev --port 3101",
     "build": "next build",
     "start": "next start",
-    "lint": "biome ci",
+    "lint": "biome ci --error-on-warnings",
     "format": "biome check --write",
     "sort:classes": "biome lint --write --unsafe --only=nursery/useTailwindSortedClasses",
     "test": "vitest run"
