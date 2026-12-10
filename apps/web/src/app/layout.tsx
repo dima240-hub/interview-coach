@@ -30,9 +30,10 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       suppressHydrationWarning
     >
       <head>
+        {/* biome-ignore lint/security/noDangerouslySetInnerHtml: a constant script we build, no user input. */}
         <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
       </head>
-      <body className="min-h-full flex flex-col">
+      <body className="flex min-h-full flex-col">
         <header className="border-b border-border">
           <div className="mx-auto flex w-full max-w-5xl items-center justify-between gap-4 px-4 py-3">
             <Link href="/" className="rounded-sm font-semibold focus-ring">
@@ -41,9 +42,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
             <ThemeSelect />
           </div>
         </header>
-        <main className="mx-auto w-full max-w-5xl flex-1 px-4 py-10">
-          {children}
-        </main>
+        <main className="mx-auto w-full max-w-5xl flex-1 px-4 py-10">{children}</main>
       </body>
     </html>
   );

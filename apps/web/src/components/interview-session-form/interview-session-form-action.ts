@@ -1,14 +1,11 @@
 import { GENERAL_ERROR_MESSAGE } from "@/constants/error";
-import { readText } from "@/utils/form-data";
 import {
   type InterviewSessionInput,
   interviewSessionInputSchema,
 } from "@/schemas/interview-session-input";
+import { readText } from "@/utils/form-data";
 import { toFieldErrors } from "@/utils/zod-errors";
-import {
-  type InterviewSessionFormState,
-  mapFields,
-} from "./interview-session-form.model";
+import { type InterviewSessionFormState, mapFields } from "./interview-session-form.model";
 
 type SubmitInterviewSession = (input: InterviewSessionInput) => Promise<void>;
 

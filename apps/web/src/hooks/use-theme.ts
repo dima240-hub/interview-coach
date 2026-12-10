@@ -32,9 +32,13 @@ function applyTheme(theme: Theme) {
 function setTheme(theme: Theme) {
   try {
     localStorage.setItem(THEME_STORAGE_KEY, theme);
-  } catch {}
+  } catch {
+    // Storage is blocked: the theme still applies until the page reloads.
+  }
   applyTheme(theme);
-  listeners.forEach((onChange) => onChange());
+  for (const onChange of listeners) {
+    onChange();
+  }
 }
 
 export function useTheme() {

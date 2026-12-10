@@ -7,8 +7,8 @@ export default function Home() {
         Prepare for your next technical interview
       </h1>
       <p className="text-muted">
-        Paste your CV and the Job Description, and practise with questions
-        tailored to the role you are applying for.
+        Paste your CV and the Job Description, and practise with questions tailored to the role you
+        are applying for.
       </p>
       <p>
         <Link

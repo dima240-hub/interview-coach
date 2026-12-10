@@ -19,11 +19,7 @@ function requiredText(label: string, min: number, max: number) {
 
 export const interviewSessionInputSchema = z.object({
   cv: requiredText("CV", CV_MIN_LENGTH, CV_MAX_LENGTH),
-  jobTitle: requiredText(
-    "Job Title",
-    JOB_TITLE_MIN_LENGTH,
-    JOB_TITLE_MAX_LENGTH,
-  ),
+  jobTitle: requiredText("Job Title", JOB_TITLE_MIN_LENGTH, JOB_TITLE_MAX_LENGTH),
   jobDescription: requiredText(
     "Job Description",
     JOB_DESCRIPTION_MIN_LENGTH,

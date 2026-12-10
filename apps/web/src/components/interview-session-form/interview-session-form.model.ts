@@ -1,10 +1,10 @@
 import { fieldErrorProps } from "@/components/field-error";
 import { FormField } from "@/components/form-field";
-import type { FieldErrors } from "@/types/field";
 import {
   type InterviewSessionInput,
   interviewSessionInputSchema,
 } from "@/schemas/interview-session-input";
+import type { FieldErrors } from "@/types/field";
 
 export type InterviewSessionFieldName = keyof InterviewSessionInput;
 
@@ -43,5 +43,4 @@ export const initialInterviewSessionFormState: InterviewSessionFormState = {
 // FormField and fieldErrorProps pinned to this form's field names,
 // so a typo in a field name fails the type check.
 export const InterviewSessionField = FormField<InterviewSessionFieldName>;
-export const interviewSessionFieldErrorProps =
-  fieldErrorProps<InterviewSessionFieldName>;
+export const interviewSessionFieldErrorProps = fieldErrorProps<InterviewSessionFieldName>;
