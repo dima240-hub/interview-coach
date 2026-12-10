@@ -1,0 +1,41 @@
+version: 2
+
+updates:
+  # The pnpm workspace: Dependabot reads pnpm-lock.yaml at the root and covers apps/* and packages/*.
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+    versioning-strategy: increase-if-necessary
+    # Wait a few days so brand-new releases (and quick follow-up fixes) settle first.
+    cooldown:
+      default-days: 3
+    ignore:
+      # @types/node follows the Node major in .nvmrc, so its majors are bumped by hand.
+      - dependency-name: "@types/node"
+        update-types: ["version-update:semver-major"]
+    # A package lands in the first group that matches it, so the order matters.
+    groups:
+      # Next.js releases are moved as one unit.
+      next:
+        patterns: ["next", "@next/*"]
+      # React and its types must stay on the same version.
+      react:
+        patterns: ["react", "react-dom", "@types/react", "@types/react-dom"]
+      # Tailwind's core and its plugins are released together.
+      tailwind:
+        patterns: ["tailwindcss", "@tailwindcss/*"]
+      # Small tooling bumps in one PR; majors still get their own PR to review.
+      dev-dependencies:
+        dependency-type: development
+        update-types: ["minor", "patch"]
+
+  # Actions used in .github/workflows.
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    groups:
+      # Action bumps are low risk, so one PR for all of them.
+      github-actions:
+        patterns: ["*"]
