@@ -1,0 +1,25 @@
+services:
+  app:
+    build:
+      context: .
+      dockerfile: .dev/docker/app/Dockerfile
+      target: dev
+    # Install on start so a changed lockfile is applied; bind to 0.0.0.0 so the host can reach it.
+    command: sh -c "pnpm install --frozen-lockfile && pnpm --filter web dev --hostname 0.0.0.0"
+    environment:
+      # Keep pnpm's store in the node_modules volume, not in the bind-mounted repo.
+      npm_config_store_dir: /srv/app/node_modules/.pnpm-store
+    volumes:
+      - .:/srv/app
+      # Linux node_modules live in volumes, so they don't clash with the host's install.
+      - node_modules:/srv/app/node_modules
+      - web_node_modules:/srv/app/apps/web/node_modules
+    ports:
+      - "3101:3101"
+    env_file:
+      - path: apps/web/.env.local
+        required: false
+
+volumes:
+  node_modules:
+  web_node_modules:
