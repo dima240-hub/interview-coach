@@ -19,6 +19,15 @@ pnpm --filter web dev
 
 Either way the app runs at http://localhost:3101. Secrets go in `apps/web/.env.local`; the container starts without it.
 
+## Production image
+
+```bash
+make image       # build the runtime stage of .dev/docker/app/Dockerfile
+make image-run   # run it at http://localhost:3000 (IMAGE_PORT=3999 to use another host port)
+```
+
+The image holds only Next.js's standalone server and static assets (about 380 MB on disk, 93 MB compressed; the app itself is 38 MB on top of `node:24-slim`). Secrets are passed at run time from `apps/web/.env.local`, never built in. CI builds it on every PR but doesn't push it anywhere yet.
+
 ## Working with Claude Code
 
 This repo is set up for [Claude Code](https://claude.com/claude-code) with Matt Pocock's engineering skills ([mattpocock/skills](https://github.com/mattpocock/skills)). They aren't committed here, so install them once:

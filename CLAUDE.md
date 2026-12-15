@@ -78,9 +78,10 @@ pnpm --filter web sort:classes        # sort Tailwind classes (unsafe fix: revie
 pnpm --filter web exec next typegen   # generate route types (needed by tsc on a fresh checkout)
 pnpm --filter web exec tsc --noEmit   # type check
 pnpm --filter web test                # unit tests (Vitest)
+pnpm --filter web test:coverage       # unit tests + lcov coverage report in apps/web/coverage/
 ```
 
-CI (`.github/workflows/ci.yml`) runs lint, type check, tests and build on every push to `main` and every PR. Node's version comes from the root `.nvmrc`.
+CI (`.github/workflows/ci.yml`) runs lint, type check, tests and build on every push to `main` and every PR, builds the production image, and runs a SonarQube Cloud analysis (config in `sonar-project.properties`, token in the `SONAR_TOKEN` secret; skipped for Dependabot). Node's version comes from the root `.nvmrc`.
 
 ### With Docker
 
@@ -92,7 +93,9 @@ docker compose exec app pnpm --filter web test   # run any command above inside 
 docker compose down -v                           # stop, and drop the node_modules volumes
 ```
 
-The image is `.dev/docker/app/Dockerfile` (stage `dev`). The repo is bind-mounted at `/srv/app`, so edits on the host hot-reload; `node_modules` lives in named volumes, so the container's Linux install never clashes with the host's. The container runs as the non-root `node` user. Node's major in the Dockerfile and `.nvmrc` must change together.
+The image is `.dev/docker/app/Dockerfile` (stage `dev`). The repo is bind-mounted at `/srv/app`, so edits on the host hot-reload; `node_modules` lives in named volumes, so the container's Linux install never clashes with the host's. The container runs as the non-root `node` user. Node's major in the Dockerfile (`NODE_IMAGE`) and `.nvmrc` must change together.
+
+The same Dockerfile has a production stage `runtime`: Next.js's standalone output (`output: "standalone"`) on port 3000, as the `node` user, with no source or `.env` files. Secrets are passed at run time. It is not pushed to any registry yet.
 
 The root `Makefile` wraps these: its targets run inside the container. `make` lists them all. The pnpm targets (`install`, `lint`, `format`, `check-types`, `test`, `build`, `check`) need the container running: start it with `make init` or `make docker-up`.
 
@@ -112,6 +115,8 @@ make docker-up     # docker compose up -d
 make docker-down   # docker compose down (keeps the node_modules volumes)
 make docker-stop   # docker compose stop
 make docker-config # docker compose config
+make image         # build the production image (runtime stage), runs on the host
+make image-run     # run it at http://localhost:3000 (IMAGE_PORT=3999 for another host port)
 ```
 
 CI runs pnpm directly, not `make`: building the image on every run would be slower.
