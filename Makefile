@@ -11,7 +11,8 @@ EXEC := $(COMPOSE) exec -T app
 
 .PHONY: help init start install attach \
 	lint format check-types test build check \
-	docker-build docker-up docker-down docker-stop docker-config
+	docker-build docker-up docker-down docker-stop docker-config \
+	image image-run
 
 ###@ Local development
 
@@ -74,3 +75,16 @@ docker-stop: ## Stop the container without removing it
 
 docker-config: ## Print the resolved Compose config
 	$(COMPOSE) config
+
+###@ Production image
+
+IMAGE := interview-coach:local
+# Host port for image-run; override if 3000 is taken: `make image-run IMAGE_PORT=3999`.
+IMAGE_PORT ?= 3000
+
+image: ## Build the production image (runtime stage)
+	docker build -f .dev/docker/app/Dockerfile --target runtime -t $(IMAGE) .
+
+# Secrets come from apps/web/.env.local at run time, never from the image.
+image-run: ## Run the production image at http://localhost:3000
+	docker run --rm -p $(IMAGE_PORT):3000 $(if $(wildcard apps/web/.env.local),--env-file apps/web/.env.local) $(IMAGE)

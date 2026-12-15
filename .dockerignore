@@ -2,3 +2,14 @@
 # so secrets like .env.local never reach the build context.
 *
 !package.json
+!pnpm-lock.yaml
+!pnpm-workspace.yaml
+!apps/web
+
+# Inside apps/web: local installs, build output and env files stay out.
+apps/web/node_modules
+apps/web/.next
+apps/web/coverage
+apps/web/.env*
+apps/web/*.tsbuildinfo
+apps/web/next-env.d.ts
