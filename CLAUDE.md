@@ -94,6 +94,28 @@ docker compose down -v                           # stop, and drop the node_modul
 
 The image is `.dev/docker/app/Dockerfile` (stage `dev`). The repo is bind-mounted at `/srv/app`, so edits on the host hot-reload; `node_modules` lives in named volumes, so the container's Linux install never clashes with the host's. The container runs as the non-root `node` user. Node's major in the Dockerfile and `.nvmrc` must change together.
 
+The root `Makefile` wraps these: its targets run inside the container. `make` lists them all. The pnpm targets (`install`, `lint`, `format`, `check-types`, `test`, `build`, `check`) need the container running: start it with `make init` or `make docker-up`.
+
+```bash
+make init          # fresh clone: build the image, install deps, start the dev server
+make start         # dev server in the foreground, with logs
+make install       # pnpm install in the running container
+make attach        # shell in the container
+make lint          # same as pnpm --filter web lint
+make format        # same as pnpm --filter web format
+make check-types   # next typegen + tsc --noEmit
+make test          # same as pnpm --filter web test
+make build         # same as pnpm --filter web build
+make check         # lint, check-types, test (what CI runs, minus build)
+make docker-build  # docker compose build
+make docker-up     # docker compose up -d
+make docker-down   # docker compose down (keeps the node_modules volumes)
+make docker-stop   # docker compose stop
+make docker-config # docker compose config
+```
+
+CI runs pnpm directly, not `make`: building the image on every run would be slower.
+
 ## Code conventions
 
 - **TypeScript strict mode.** No `any`. Infer types from Zod schemas with `z.infer`.
