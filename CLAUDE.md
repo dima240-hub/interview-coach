@@ -46,6 +46,7 @@ I am a frontend developer refreshing my skills for interviews. When helping:
 
 ```
 interview-coach/
+├── .dev/docker/app/         # Dockerfile for the app (dev stage)
 ├── apps/
 │   ├── web/                 # Next.js app: UI + API
 │   │   ├── src/app/         # routes, layouts, route handlers (app/api/*)
@@ -60,6 +61,7 @@ interview-coach/
 │   └── mobile/              # Expo app (later phase)
 ├── packages/
 │   └── shared/              # Zod schemas, TS types, constants, prompts
+├── docker-compose.yaml      # local dev: `docker compose up`
 ├── pnpm-workspace.yaml
 └── README.md
 ```
@@ -68,7 +70,7 @@ interview-coach/
 
 ```bash
 pnpm install                          # install all workspace dependencies
-pnpm --filter web dev                 # run the web app at http://localhost:3000
+pnpm --filter web dev                 # run the web app at http://localhost:3101
 pnpm --filter web build               # production build
 pnpm --filter web lint                # lint + format check (biome ci), changes nothing
 pnpm --filter web format              # fix formatting and safe lint issues
@@ -79,6 +81,18 @@ pnpm --filter web test                # unit tests (Vitest)
 ```
 
 CI (`.github/workflows/ci.yml`) runs lint, type check, tests and build on every push to `main` and every PR. Node's version comes from the root `.nvmrc`.
+
+### With Docker
+
+The commands above need Node (major from `.nvmrc`) and pnpm (version from `packageManager`, via Corepack) on the host. With only Docker installed:
+
+```bash
+docker compose up --build                        # install deps and run the dev server at http://localhost:3101
+docker compose exec app pnpm --filter web test   # run any command above inside the container
+docker compose down -v                           # stop, and drop the node_modules volumes
+```
+
+The image is `.dev/docker/app/Dockerfile` (stage `dev`). The repo is bind-mounted at `/srv/app`, so edits on the host hot-reload; `node_modules` lives in named volumes, so the container's Linux install never clashes with the host's. The container runs as the non-root `node` user. Node's major in the Dockerfile and `.nvmrc` must change together.
 
 ## Code conventions
 
@@ -160,7 +174,7 @@ Current focus: **frontend + backend running locally.**
 
 - Do not commit `.env*.local` files or API keys.
 - Do not call the Claude API from client components.
-- Do not add Kubernetes or other heavy infrastructure; this is a portfolio project.
+- Do not add Kubernetes or other heavy infrastructure; this is a portfolio project. Docker Compose for local development is fine.
 - Do not refactor unrelated code while working on a task.
 
 ## Agent skills

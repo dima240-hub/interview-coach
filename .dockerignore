@@ -1,0 +1,4 @@
+# Allowlist: ignore everything, then re-include only what the image needs,
+# so secrets like .env.local never reach the build context.
+*
+!package.json

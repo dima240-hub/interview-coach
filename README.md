@@ -2,6 +2,23 @@
 
 Prepare for technical job interviews: paste your CV and a job description, get tailored questions, run a mock interview with Claude, and get structured feedback.
 
+## Running locally
+
+**With Docker** (needs only Docker):
+
+```bash
+docker compose up --build
+```
+
+**Without Docker** (needs Node from [`.nvmrc`](./.nvmrc) and pnpm via `corepack enable pnpm`):
+
+```bash
+pnpm install
+pnpm --filter web dev
+```
+
+Either way the app runs at http://localhost:3101. Secrets go in `apps/web/.env.local`; the container starts without it.
+
 ## Working with Claude Code
 
 This repo is set up for [Claude Code](https://claude.com/claude-code) with Matt Pocock's engineering skills ([mattpocock/skills](https://github.com/mattpocock/skills)). They aren't committed here, so install them once:
