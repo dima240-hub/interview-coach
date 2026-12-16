@@ -62,7 +62,6 @@ describe("submitInterviewSessionForm", () => {
   it("returns a general error with the submitted values when the submit function throws", async () => {
     const submit = vi.fn().mockRejectedValue(new Error("Anthropic API timeout"));
     const consoleError = vi.spyOn(console, "error").mockImplementation(() => {
-      // Silence the error the action logs on purpose.
     });
 
     const state = await submitInterviewSessionForm(
