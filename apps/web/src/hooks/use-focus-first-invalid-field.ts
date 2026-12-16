@@ -1,8 +1,6 @@
 import { type RefObject, useEffect } from "react";
 import type { FieldErrors } from "@/types/field";
 
-// After a failed submit, focuses the first field with an error, in markup order.
-// Pass a new `errors` object per failed submit (else `undefined`), so it runs once per submit.
 export function useFocusFirstInvalidField(
   formRef: RefObject<HTMLFormElement | null>,
   errors: FieldErrors | undefined,

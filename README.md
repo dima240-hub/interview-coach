@@ -43,4 +43,4 @@ sed -i 's/^name: code-review$/name: matt-code-review/' ~/.claude/skills/matt-cod
 
 Project settings in [`.claude/settings.json`](./.claude/settings.json) stop Claude from running `git commit`, `git push` and `gh pr create`: you commit and push yourself. Specs and tickets in `.scratch/` stay local and are not in git.
 
-Then follow the feature workflow in [`CLAUDE.md`](./CLAUDE.md#feature-workflow): `/grill-with-docs` → `/to-spec` → `/to-tickets` → `/implement`. The per-repo skill configuration lives in [`docs/agents/`](./docs/agents/).
+Then follow the feature workflow in [`CLAUDE.md`](./CLAUDE.md#feature-workflow): `/grill-with-docs` → `/to-spec` → `/to-tickets` → `/implement`. The per-repo skill configuration lives in [`.claude/docs/`](./.claude/docs/).

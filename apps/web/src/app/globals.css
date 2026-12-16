@@ -1,7 +1,5 @@
 @import "tailwindcss";
 
-/* System follows the OS; ThemeSelect sets data-theme to force Light or Dark.
-   `color-scheme` picks the side of every light-dark() token below. */
 :root {
   color-scheme: light dark;
 }
@@ -13,8 +11,6 @@
 }
 
 @theme {
-  /* Only these semantic colours exist, so raw palette classes (zinc-*, red-*,
-     black, white) don't compile. Monochrome except error: light-dark(light, dark). */
   --color-*: initial;
   --color-background: light-dark(#ffffff, #0a0a0a);
   --color-surface: light-dark(#f5f5f5, #1c1c1c);
@@ -28,7 +24,6 @@
   --color-error: light-dark(#b91c1c, #f87171);
   --color-success: light-dark(#171717, #ededed);
 
-  /* The type scale: page title, body text, small text (messages). */
   --text-*: initial;
   --text-title: 1.875rem;
   --text-title--line-height: 1.2;
@@ -43,13 +38,10 @@
   --font-mono: var(--font-geist-mono);
 }
 
-/* Shared control styles. `focus-visible` shows the ring for keyboard focus only. */
 @utility focus-ring {
   @apply focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus;
 }
 
-/* Inputs, textareas, selects. `resize-y`: a wider textarea scrolls sideways on a phone.
-   The invalid ring thickens the border without shifting the layout. */
 @utility field {
   @apply resize-y rounded-md border border-border bg-background px-3 py-2 text-foreground hover:border-muted disabled:opacity-60 aria-invalid:border-error aria-invalid:ring-1 aria-invalid:ring-error focus-ring;
 }

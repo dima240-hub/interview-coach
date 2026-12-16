@@ -8,15 +8,12 @@ import type { FieldErrors } from "@/types/field";
 
 export type InterviewSessionFieldName = keyof InterviewSessionInput;
 
-// The schema is the one list of field names; everything below derives from it.
 export const fieldNames = interviewSessionInputSchema.keyof().options;
 
 export type InterviewSessionValues = Record<InterviewSessionFieldName, string>;
 
 export type InterviewSessionFieldErrors = FieldErrors<InterviewSessionFieldName>;
 
-// `values` is always returned, so the uncontrolled fields can show the text
-// again after React resets the form (ADR 0001).
 export type InterviewSessionFormState =
   | { status: "idle" | "success"; values: InterviewSessionValues }
   | {
@@ -26,7 +23,6 @@ export type InterviewSessionFormState =
     }
   | { status: "error"; values: InterviewSessionValues; message: string };
 
-// Builds one value per field name.
 export function mapFields(
   toValue: (name: InterviewSessionFieldName) => string,
 ): InterviewSessionValues {
@@ -40,7 +36,5 @@ export const initialInterviewSessionFormState: InterviewSessionFormState = {
   values: mapFields(() => ""),
 };
 
-// FormField and fieldErrorProps pinned to this form's field names,
-// so a typo in a field name fails the type check.
 export const InterviewSessionField = FormField<InterviewSessionFieldName>;
 export const interviewSessionFieldErrorProps = fieldErrorProps<InterviewSessionFieldName>;

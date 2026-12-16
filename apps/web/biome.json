@@ -2,7 +2,14 @@
   "$schema": "./node_modules/@biomejs/biome/configuration_schema.json",
   "root": true,
   "files": {
-    "includes": ["**", "!.next", "!next-env.d.ts", "!coverage"]
+    "includes": [
+      "**",
+      "!.next",
+      "!next-env.d.ts",
+      "!coverage",
+      "!playwright-report",
+      "!test-results"
+    ]
   },
   "formatter": {
     "indentStyle": "space",

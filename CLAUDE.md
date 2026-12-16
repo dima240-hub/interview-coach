@@ -57,6 +57,7 @@ interview-coach/
 │   │   ├── src/types/       # shared TS types, no runtime code
 │   │   ├── src/constants/   # shared fixed values
 │   │   ├── src/utils/       # small pure helpers, no external services
+│   │   ├── e2e/             # Playwright specs (*.spec.ts), one per user flow + axe checks
 │   │   └── prisma/          # schema.prisma, migrations
 │   └── mobile/              # Expo app (later phase)
 ├── packages/
@@ -79,9 +80,12 @@ pnpm --filter web exec next typegen   # generate route types (needed by tsc on a
 pnpm --filter web exec tsc --noEmit   # type check
 pnpm --filter web test                # unit tests (Vitest)
 pnpm --filter web test:coverage       # unit tests + lcov coverage report in apps/web/coverage/
+pnpm --filter web test:e2e            # e2e + axe checks (Playwright) on a production build, port 3102
 ```
 
-CI (`.github/workflows/ci.yml`) runs lint, type check, tests and build on every push to `main` and every PR, builds the production image, and runs a SonarQube Cloud analysis (config in `sonar-project.properties`, token in the `SONAR_TOKEN` secret; skipped for Dependabot). Node's version comes from the root `.nvmrc`.
+`test:e2e` needs Chromium once: `pnpm --filter web exec playwright install chromium`.
+
+CI (`.github/workflows/ci.yml`) runs lint, type check, tests and build on every push to `main` and every PR, then the e2e job, builds the production image, and runs a SonarQube Cloud analysis (config in `sonar-project.properties`, token in the `SONAR_TOKEN` secret; skipped for Dependabot). Node's version comes from the root `.nvmrc`.
 
 ### With Docker
 
@@ -135,7 +139,7 @@ CI runs pnpm directly, not `make`: building the image on every run would be slow
   - A component used by several features takes generic props, so it imports nothing from a feature.
 - **Hooks:** one per file, `src/hooks/use-<name>.ts`.
 - **Shared code outside components**, by kind: `src/schemas/` Zod schemas, `src/types/` types only, `src/constants/` fixed values, `src/utils/` pure helpers, `src/lib/` only integrations with outside services (AI, DB, auth). Code used by a single component stays in its `<name>.model.ts`.
-- **Tests:** `<file>.test.ts` next to the file under test.
+- **Tests:** `<file>.test.ts` next to the file under test. E2e specs are the exception: `e2e/<flow>.spec.ts`, since they test flows, not one file.
 - **Route folders** in `src/app/` hold only Next.js route files (`page.tsx`, `layout.tsx`, `route.ts`, ...); UI lives in `src/components/`.
 - **Imports:** use the `@/*` alias inside `apps/web`.
 - **Comments:** at most 2 lines each.
@@ -208,11 +212,11 @@ Current focus: **frontend + backend running locally.**
 
 ### Issue tracker
 
-Local Markdown: specs and tickets live in `.scratch/<feature>/`. See `docs/agents/issue-tracker.md`.
+Local Markdown: specs and tickets live in `.scratch/<feature>/`. See `.claude/docs/issue-tracker.md`.
 
 ### Domain docs
 
-Single-context: `GLOSSARY.md` + `docs/adr/` at the repo root. See `docs/agents/domain.md`.
+Single-context: `GLOSSARY.md` + `docs/adr/` at the repo root. See `.claude/docs/domain.md`.
 
 ### Feature workflow
 

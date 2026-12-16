@@ -28,7 +28,6 @@ export function InterviewSessionForm() {
       noValidate
       className="grid grid-cols-1 gap-6 lg:grid-cols-2"
     >
-      {/* Markup order is the visual and tab order; no CSS reordering. */}
       <InterviewSessionField label="CV" name="cv" error={errors.cv}>
         <textarea
           id="cv"
@@ -71,7 +70,6 @@ export function InterviewSessionForm() {
         </InterviewSessionField>
       </div>
 
-      {/* Always rendered, so screen readers announce the message when it appears. */}
       <div role="alert">
         {generalError && (
           <p className="rounded-md border border-error bg-surface px-3 py-2 text-error">

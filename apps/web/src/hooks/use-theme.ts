@@ -19,8 +19,6 @@ function readStoredTheme(): Theme {
   }
 }
 
-// The server can't read localStorage, so it renders "system"; React then
-// switches to the stored value after hydration, without a mismatch.
 const getServerTheme = (): Theme => "system";
 
 function applyTheme(theme: Theme) {

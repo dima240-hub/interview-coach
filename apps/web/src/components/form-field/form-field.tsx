@@ -1,7 +1,6 @@
 import { FieldError } from "@/components/field-error";
 import type { FormFieldProps } from "./form-field.model";
 
-// Label, control and error message for one required field.
 export function FormField<Name extends string>({
   label,
   name,
