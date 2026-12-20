@@ -1,21 +1,15 @@
+"use server";
+
 import { GENERAL_ERROR_MESSAGE } from "@/constants/error";
-import {
-  type InterviewSessionInput,
-  interviewSessionInputSchema,
-} from "@/schemas/interview-session-input";
+import { interviewSessionInputSchema } from "@/schemas/interview-session-input";
+import { generateInterviewQuestions } from "@/services/interview-question-generator";
 import { readText } from "@/utils/form-data";
 import { toFieldErrors } from "@/utils/zod-errors";
 import { type InterviewSessionFormState, mapFields } from "./interview-session-form.model";
 
-type SubmitInterviewSession = (input: InterviewSessionInput) => Promise<void>;
-
-const placeholderSubmit: SubmitInterviewSession = () =>
-  new Promise((resolve) => setTimeout(resolve, 1000));
-
 export async function submitInterviewSessionForm(
   _previousState: InterviewSessionFormState,
   formData: FormData,
-  submit: SubmitInterviewSession = placeholderSubmit,
 ): Promise<InterviewSessionFormState> {
   const values = mapFields((name) => readText(formData, name));
 
@@ -25,11 +19,10 @@ export async function submitInterviewSessionForm(
   }
 
   try {
-    await submit(result.data);
+    const questions = await generateInterviewQuestions(result.data);
+    return { status: "success", values: result.data, questions };
   } catch (error) {
-    console.error("Interview Session submit failed:", error);
+    console.error("Interview Question generation failed:", error);
     return { status: "error", values, message: GENERAL_ERROR_MESSAGE };
   }
-
-  return { status: "success", values: result.data };
 }

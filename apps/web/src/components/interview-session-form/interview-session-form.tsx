@@ -1,11 +1,13 @@
 "use client";
 
 import { useActionState, useRef } from "react";
+import { InterviewQuestionList } from "@/components/interview-question-list";
 import { useFocusFirstInvalidField } from "@/hooks/use-focus-first-invalid-field";
 import {
   InterviewSessionField,
   initialInterviewSessionFormState,
   interviewSessionFieldErrorProps,
+  PENDING_LABEL,
 } from "./interview-session-form.model";
 import { submitInterviewSessionForm } from "./interview-session-form-action";
 
@@ -20,75 +22,80 @@ export function InterviewSessionForm() {
 
   const errors = state.status === "invalid" ? state.errors : {};
   const generalError = !isPending && state.status === "error" ? state.message : undefined;
+  const questions = !isPending && state.status === "success" ? state.questions : undefined;
 
   return (
-    <form
-      ref={formRef}
-      action={formAction}
-      noValidate
-      className="grid grid-cols-1 gap-6 lg:grid-cols-2"
-    >
-      <InterviewSessionField label="CV" name="cv" error={errors.cv}>
-        <textarea
-          id="cv"
-          name="cv"
-          rows={14}
-          aria-required
-          {...interviewSessionFieldErrorProps("cv", errors.cv)}
-          defaultValue={state.values.cv}
-          className="w-full field lg:flex-1"
-        />
-      </InterviewSessionField>
-
-      <div className="flex flex-col gap-6">
-        <InterviewSessionField label="Job Title" name="jobTitle" error={errors.jobTitle}>
-          <input
-            id="jobTitle"
-            name="jobTitle"
-            type="text"
-            aria-required
-            {...interviewSessionFieldErrorProps("jobTitle", errors.jobTitle)}
-            defaultValue={state.values.jobTitle}
-            className="w-full field"
-          />
-        </InterviewSessionField>
-
-        <InterviewSessionField
-          label="Job Description"
-          name="jobDescription"
-          error={errors.jobDescription}
-        >
+    <>
+      <form
+        ref={formRef}
+        action={formAction}
+        noValidate
+        className="grid grid-cols-1 gap-6 lg:grid-cols-2"
+      >
+        <InterviewSessionField label="CV" name="cv" error={errors.cv}>
           <textarea
-            id="jobDescription"
-            name="jobDescription"
-            rows={10}
+            id="cv"
+            name="cv"
+            rows={14}
             aria-required
-            {...interviewSessionFieldErrorProps("jobDescription", errors.jobDescription)}
-            defaultValue={state.values.jobDescription}
-            className="w-full field"
+            {...interviewSessionFieldErrorProps("cv", errors.cv)}
+            defaultValue={state.values.cv}
+            className="w-full field lg:flex-1"
           />
         </InterviewSessionField>
-      </div>
 
-      <div role="alert">
-        {generalError && (
-          <p className="rounded-md border border-error bg-surface px-3 py-2 text-error">
-            {generalError}
-          </p>
-        )}
-      </div>
+        <div className="flex flex-col gap-6">
+          <InterviewSessionField label="Job Title" name="jobTitle" error={errors.jobTitle}>
+            <input
+              id="jobTitle"
+              name="jobTitle"
+              type="text"
+              aria-required
+              {...interviewSessionFieldErrorProps("jobTitle", errors.jobTitle)}
+              defaultValue={state.values.jobTitle}
+              className="w-full field"
+            />
+          </InterviewSessionField>
 
-      <button type="submit" disabled={isPending} className="button-primary lg:col-span-2">
-        {isPending ? "Preparing…" : "Start Interview Session"}
-      </button>
+          <InterviewSessionField
+            label="Job Description"
+            name="jobDescription"
+            error={errors.jobDescription}
+          >
+            <textarea
+              id="jobDescription"
+              name="jobDescription"
+              rows={10}
+              aria-required
+              {...interviewSessionFieldErrorProps("jobDescription", errors.jobDescription)}
+              defaultValue={state.values.jobDescription}
+              className="w-full field"
+            />
+          </InterviewSessionField>
+        </div>
 
-      <p aria-live="polite" className="sr-only">
-        {isPending ? "Preparing your Interview Session…" : ""}
-      </p>
+        <div role="alert">
+          {generalError && (
+            <p className="rounded-md border border-error bg-surface px-3 py-2 text-error">
+              {generalError}
+            </p>
+          )}
+        </div>
 
-      <p role="status" className="text-success lg:col-span-2">
-        {!isPending && state.status === "success" ? "Interview Session ready" : ""}
-      </p>
-    </form>
+        <button type="submit" disabled={isPending} className="button-primary lg:col-span-2">
+          {isPending ? PENDING_LABEL : "Start Interview Session"}
+        </button>
+
+        <p aria-live="polite" className="sr-only">
+          {isPending ? PENDING_LABEL : ""}
+        </p>
+
+        <p role="status" className="text-success lg:col-span-2">
+          {questions ? "Interview Session ready" : ""}
+        </p>
+      </form>
+
+      {questions && <InterviewQuestionList questions={questions} />}
+    </>
   );
 }

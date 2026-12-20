@@ -33,7 +33,7 @@ I am a frontend developer refreshing my skills for interviews. When helping:
 | Mobile | React Native with Expo, Expo Router (later phase) |
 | Styling | Tailwind CSS (web), NativeWind (mobile) |
 | Backend | Next.js route handlers + Server Actions (Node.js) |
-| AI | Claude via Vercel AI SDK (`ai` + `@ai-sdk/anthropic`) |
+| AI | Claude via Vercel AI SDK (`ai`) and Vercel AI Gateway (ADR 0002) |
 | Validation | Zod (shared between client, server and mobile) |
 | Database | PostgreSQL + Prisma |
 | Auth | Auth.js |
@@ -53,6 +53,8 @@ interview-coach/
 │   │   ├── src/components/  # UI components, one folder each
 │   │   ├── src/hooks/       # reusable React hooks
 │   │   ├── src/lib/         # integrations only: ai.ts, db.ts, auth.ts
+│   │   ├── src/services/    # feature use cases that call lib/ (e.g. the Interview Question generator)
+│   │   ├── src/prompts/     # typed prompt functions (move to packages/shared in step 8)
 │   │   ├── src/schemas/     # Zod schemas + inferred types (move to packages/shared in step 8)
 │   │   ├── src/types/       # shared TS types, no runtime code
 │   │   ├── src/constants/   # shared fixed values
@@ -138,7 +140,7 @@ CI runs pnpm directly, not `make`: building the image on every run would be slow
   - The component's form action and its test sit in the same folder: `<name>-action.ts`, `<name>-action.test.ts`.
   - A component used by several features takes generic props, so it imports nothing from a feature.
 - **Hooks:** one per file, `src/hooks/use-<name>.ts`.
-- **Shared code outside components**, by kind: `src/schemas/` Zod schemas, `src/types/` types only, `src/constants/` fixed values, `src/utils/` pure helpers, `src/lib/` only integrations with outside services (AI, DB, auth). Code used by a single component stays in its `<name>.model.ts`.
+- **Shared code outside components**, by kind: `src/schemas/` Zod schemas, `src/types/` types only, `src/constants/` fixed values, `src/utils/` pure helpers, `src/lib/` only integrations with outside services (AI, DB, auth), `src/services/` server-only feature use cases built on `src/lib/` (what we ask the AI or the DB for a feature), `src/prompts/` typed prompt functions (move to `packages/shared` in step 8). Code used by a single component stays in its `<name>.model.ts`.
 - **Tests:** `<file>.test.ts` next to the file under test. E2e specs are the exception: `e2e/<flow>.spec.ts`, since they test flows, not one file.
 - **Route folders** in `src/app/` hold only Next.js route files (`page.tsx`, `layout.tsx`, `route.ts`, ...); UI lives in `src/components/`.
 - **Imports:** use the `@/*` alias inside `apps/web`.
@@ -149,25 +151,25 @@ CI runs pnpm directly, not `make`: building the image on every run would be slow
 ## AI integration rules
 
 - **API keys live only on the server** (`.env.local`, route handlers, Server Actions). Never expose them to the browser or the mobile app.
-- **Single entry point for models:** `src/lib/ai.ts` exports a `getModel()` helper. Other code must not import the provider directly. This keeps the option to add OpenAI later without rewriting features.
-- **Structured output:** for questions and feedback, use `generateText` with `Output.object({ schema })` and Zod schemas from `packages/shared`.
+- **Single entry point for models:** `src/lib/ai.ts` exports a `getModel()` helper that returns the `AI_MODEL` gateway ID. Other code must not read model config directly. Models go through Vercel AI Gateway, so adding OpenAI later is an env change, not a rewrite.
+- **Structured output:** for questions and feedback, use `generateText` with `Output.object({ schema })` and Zod schemas from `packages/shared` (in `src/schemas/` until step 8).
 - **Streaming:** the mock interview chat uses `streamText` on the server and `useChat` on the client.
-- **Prompts** live in `packages/shared/prompts/` as typed functions, not as inline strings scattered across the code.
+- **Prompts** live in `src/prompts/` (moving to `packages/shared/prompts/` in step 8) as typed functions, not as inline strings scattered across the code.
 - **Error handling:** every AI call is wrapped in `try/catch`, logged on the server, and shown to the user as a friendly message.
-- **Model IDs** come from environment variables, never hardcoded.
+- **Model IDs** come from `AI_MODEL` in `provider/model` form (e.g. `anthropic/claude-haiku-…`), never hardcoded.
 - During development, prefer a cheaper model (Haiku) to keep API costs low.
 
 ## Environment variables
 
 ```bash
 # apps/web/.env.local  (never commit this file)
-ANTHROPIC_API_KEY=
-ANTHROPIC_MODEL=
+AI_GATEWAY_API_KEY=
+AI_MODEL=
 DATABASE_URL=
 AUTH_SECRET=
 ```
 
-Keep `apps/web/.env.example` in git with the same keys and empty values.
+Keep `apps/web/.env.example` in git with the keys the app reads today, with empty values. Add a key there when code starts reading it.
 
 ## Data model (draft)
 

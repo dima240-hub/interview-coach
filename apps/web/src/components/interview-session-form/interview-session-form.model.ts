@@ -1,5 +1,6 @@
 import { fieldErrorProps } from "@/components/field-error";
 import { FormField } from "@/components/form-field";
+import type { InterviewQuestion } from "@/schemas/interview-question";
 import {
   type InterviewSessionInput,
   interviewSessionInputSchema,
@@ -15,7 +16,8 @@ export type InterviewSessionValues = Record<InterviewSessionFieldName, string>;
 export type InterviewSessionFieldErrors = FieldErrors<InterviewSessionFieldName>;
 
 export type InterviewSessionFormState =
-  | { status: "idle" | "success"; values: InterviewSessionValues }
+  | { status: "idle"; values: InterviewSessionValues }
+  | { status: "success"; values: InterviewSessionValues; questions: InterviewQuestion[] }
   | {
       status: "invalid";
       values: InterviewSessionValues;
@@ -35,6 +37,8 @@ export const initialInterviewSessionFormState: InterviewSessionFormState = {
   status: "idle",
   values: mapFields(() => ""),
 };
+
+export const PENDING_LABEL = "Generating Interview Questions…";
 
 export const InterviewSessionField = FormField<InterviewSessionFieldName>;
 export const interviewSessionFieldErrorProps = fieldErrorProps<InterviewSessionFieldName>;

@@ -23,3 +23,11 @@ _Avoid_: Position, role name
 **Interview Session**:
 One round of preparation for a single job: a CV and a Job Description turned into questions, a mock interview and feedback.
 _Avoid_: Interview, session, practice
+
+**Interview Question**:
+A question generated for an Interview Session from the CV and the Job Description, with a category (technical, behavioral or experience) and a difficulty (easy, medium or hard).
+_Avoid_: Question (alone), prompt (a prompt is what we send to the model)
+
+**What They Look For**:
+One sentence on each Interview Question saying what the interviewer wants to hear in a good answer.
+_Avoid_: Hint, expected answer, model answer
