@@ -7,9 +7,7 @@ const repoRoot = fileURLToPath(new URL("../..", import.meta.url));
 export default defineConfig({
   resolve: { tsconfigPaths: true },
   test: {
-    // Playwright runs e2e/ (the test:e2e script); Vitest only runs unit tests.
     exclude: [...configDefaults.exclude, "e2e/**"],
-    // Used only with --coverage (the test:coverage script).
     coverage: {
       provider: "v8",
       include: ["src/**/*.{ts,tsx}"],
