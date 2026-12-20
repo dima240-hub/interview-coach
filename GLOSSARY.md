@@ -31,3 +31,19 @@ _Avoid_: Question (alone), prompt (a prompt is what we send to the model)
 **What They Look For**:
 One sentence on each Interview Question saying what the interviewer wants to hear in a good answer.
 _Avoid_: Hint, expected answer, model answer
+
+**Mock Interview**:
+The practice conversation in an Interview Session, where the Interviewer asks the Interview Questions and the Candidate answers them.
+_Avoid_: Chat, conversation, interview (alone)
+
+**Interviewer**:
+The AI role that asks the questions in a Mock Interview.
+_Avoid_: Bot, assistant, AI (in product copy)
+
+**Answer**:
+What the Candidate replies to an Interview Question or a Follow-up.
+_Avoid_: Response, reply, message
+
+**Follow-up**:
+A short extra question the Interviewer asks about the Candidate's Answer. It is not an Interview Question.
+_Avoid_: Probe, sub-question

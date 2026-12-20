@@ -3,7 +3,6 @@ import { expect, test } from "@playwright/test";
 import { THEME_STORAGE_KEY, themes } from "@/constants/theme";
 
 const pages = ["/", "/interviews/new"];
-// "system" sets no data-theme and follows the OS, so it is not a theme of its own.
 const forcedThemes = themes.filter((theme) => theme !== "system");
 const blockingImpacts = ["serious", "critical"];
 

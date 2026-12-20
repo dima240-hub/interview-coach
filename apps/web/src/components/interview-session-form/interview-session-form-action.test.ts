@@ -4,7 +4,6 @@ import { generateInterviewQuestions } from "@/services/interview-question-genera
 import { initialInterviewSessionFormState } from "./interview-session-form.model";
 import { submitInterviewSessionForm } from "./interview-session-form-action";
 
-// Replaces the real generator, so no test calls the AI Gateway.
 vi.mock("@/services/interview-question-generator", () => ({
   generateInterviewQuestions: vi.fn(),
 }));
@@ -51,7 +50,6 @@ function toFormData(input: Record<string, string>): FormData {
 }
 
 describe("submitInterviewSessionForm", () => {
-  // Restores spies even when a test fails before reaching its end.
   afterEach(() => {
     vi.restoreAllMocks();
     generate.mockReset();
@@ -88,9 +86,7 @@ describe("submitInterviewSessionForm", () => {
 
   it("returns a general error with the submitted values when the generator throws", async () => {
     generate.mockRejectedValue(new Error("AI Gateway timeout"));
-    const consoleError = vi.spyOn(console, "error").mockImplementation(() => {
-      // Silences the expected server log, so the test output stays clean.
-    });
+    const consoleError = vi.spyOn(console, "error").mockImplementation(() => undefined);
 
     const state = await submit(values);
 

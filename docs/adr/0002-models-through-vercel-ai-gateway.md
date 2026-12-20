@@ -1,6 +1,6 @@
 # Models are reached through Vercel AI Gateway
 
-The app calls models through Vercel AI Gateway with the `ai` package only, not through a provider package such as `@ai-sdk/anthropic`. `getModel()` in `src/lib/ai.ts` stays the single entry point: it returns the `AI_MODEL` value, a gateway ID in `provider/model` form (e.g. `anthropic/claude-haiku-…`), and authenticates with `AI_GATEWAY_API_KEY`. We chose this because switching or adding a provider later becomes a change of env value, not of code or dependencies.
+The app calls models through Vercel AI Gateway with the `ai` package only, not through a provider package such as `@ai-sdk/anthropic`. `getModel()` in `src/lib/ai/` stays the single entry point: it returns the `AI_MODEL` value, a gateway ID in `provider/model` form (e.g. `anthropic/claude-haiku-…`), and authenticates with `AI_GATEWAY_API_KEY`. We chose this because switching or adding a provider later becomes a change of env value, not of code or dependencies.
 
 ## Consequences
 

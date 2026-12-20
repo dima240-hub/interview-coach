@@ -9,15 +9,12 @@ import {
 } from "@/schemas/interview-question";
 import type { InterviewSessionInput } from "@/schemas/interview-session-input";
 
-// The enum's declaration order: technical, behavioral, experience.
 const CATEGORY_ORDER = interviewQuestionCategorySchema.options;
 
-// Three short questions fit well under this; the cap keeps output costs low.
 const MAX_OUTPUT_TOKENS = 600;
 
 const TIMEOUT_MS = 30_000;
 
-// Reasoning tokens count toward the cap; short questions need little of it.
 const REASONING = "minimal";
 
 export async function generateInterviewQuestions(

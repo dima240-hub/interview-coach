@@ -7,7 +7,6 @@ import {
 
 export const interviewQuestionCategorySchema = z.enum(["technical", "behavioral", "experience"]);
 
-// Derived, so it can never contradict the per-category mix.
 export const INTERVIEW_QUESTION_COUNT =
   INTERVIEW_QUESTIONS_PER_CATEGORY * interviewQuestionCategorySchema.options.length;
 
@@ -26,7 +25,6 @@ export type InterviewQuestionDifficulty = z.infer<typeof interviewQuestionDiffic
 
 export type InterviewQuestion = z.infer<typeof interviewQuestionSchema>;
 
-// What the model returns: no difficulty, the generator sets it.
 export const generatedInterviewQuestionsSchema = z.object({
   questions: z
     .array(interviewQuestionSchema.omit({ difficulty: true }))
