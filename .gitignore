@@ -16,6 +16,9 @@ next-env.d.ts
 # local specs and tickets (issue tracker, see docs/agents/issue-tracker.md)
 .scratch/
 
+# local Claude instructions
+CLAUDE.local.md
+
 # misc
 .DS_Store
 *.log

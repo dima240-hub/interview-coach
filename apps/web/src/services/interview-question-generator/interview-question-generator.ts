@@ -1,4 +1,5 @@
 import { generateText, type LanguageModel, Output } from "ai";
+import { MAX_OUTPUT_TOKENS, REASONING, TIMEOUT_MS } from "@/constants/ai";
 import { getModel } from "@/lib/ai";
 import { interviewQuestionsPrompt } from "@/prompts/interview-questions";
 import {
@@ -10,12 +11,6 @@ import {
 import type { InterviewSessionInput } from "@/schemas/interview-session-input";
 
 const CATEGORY_ORDER = interviewQuestionCategorySchema.options;
-
-const MAX_OUTPUT_TOKENS = 600;
-
-const TIMEOUT_MS = 30_000;
-
-const REASONING = "minimal";
 
 export async function generateInterviewQuestions(
   input: InterviewSessionInput,

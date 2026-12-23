@@ -1,10 +1,12 @@
 "use client";
 
-import { useActionState, useRef } from "react";
+import { useActionState, useRef, useState } from "react";
 import { InterviewQuestionList } from "@/components/interview-question-list";
+import { MockInterview } from "@/components/mock-interview";
 import { useFocusFirstInvalidField } from "@/hooks/use-focus-first-invalid-field";
 import {
   InterviewSessionField,
+  type InterviewSessionFormState,
   initialInterviewSessionFormState,
   interviewSessionFieldErrorProps,
   PENDING_LABEL,
@@ -17,13 +19,15 @@ export function InterviewSessionForm() {
     initialInterviewSessionFormState,
   );
   const formRef = useRef<HTMLFormElement>(null);
+  // Tied to the result it was started for, so a new submit shows a fresh "Start Mock Interview".
+  const [mockInterviewFor, setMockInterviewFor] = useState<InterviewSessionFormState>();
 
   useFocusFirstInvalidField(formRef, state.status === "invalid" ? state.errors : undefined);
 
   const errors = state.status === "invalid" ? state.errors : {};
   const generalError = !isPending && state.status === "error" ? state.message : undefined;
   const questions = !isPending && state.status === "success" ? state.questions : undefined;
-
+  const isMockInterviewStarted = mockInterviewFor === state;
   return (
     <>
       <form
@@ -95,7 +99,21 @@ export function InterviewSessionForm() {
         </p>
       </form>
 
-      {questions && <InterviewQuestionList questions={questions} />}
+      {questions &&
+        (isMockInterviewStarted ? (
+          <MockInterview context={{ ...state.values, questions }} />
+        ) : (
+          <>
+            <InterviewQuestionList questions={questions} />
+            <button
+              type="button"
+              onClick={() => setMockInterviewFor(state)}
+              className="button-primary"
+            >
+              Start Mock Interview
+            </button>
+          </>
+        ))}
     </>
   );
 }
