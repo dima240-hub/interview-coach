@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useRef, useState } from "react";
+import { type SubmitEvent, useActionState, useRef, useState } from "react";
 import { InterviewQuestionList } from "@/components/interview-question-list";
 import { MockInterview } from "@/components/mock-interview";
 import { useFocusFirstInvalidField } from "@/hooks/use-focus-first-invalid-field";
@@ -10,19 +10,29 @@ import {
   initialInterviewSessionFormState,
   interviewSessionFieldErrorProps,
   PENDING_LABEL,
+  parseInterviewSessionForm,
 } from "./interview-session-form.model";
 import { submitInterviewSessionForm } from "./interview-session-form-action";
 
 export function InterviewSessionForm() {
-  const [state, formAction, isPending] = useActionState(
+  const [actionState, formAction, isPending] = useActionState(
     submitInterviewSessionForm,
     initialInterviewSessionFormState,
   );
   const formRef = useRef<HTMLFormElement>(null);
+  const [invalidState, setInvalidState] = useState<InterviewSessionFormState>();
+  const state = invalidState ?? actionState;
   // Tied to the result it was started for, so a new submit shows a fresh "Start Mock Interview".
   const [mockInterviewFor, setMockInterviewFor] = useState<InterviewSessionFormState>();
 
   useFocusFirstInvalidField(formRef, state.status === "invalid" ? state.errors : undefined);
+
+  // Invalid fields never start the action, so the pending label is not shown for them.
+  function validateBeforeSubmit(event: SubmitEvent<HTMLFormElement>) {
+    const parsed = parseInterviewSessionForm(new FormData(event.currentTarget));
+    if (parsed.status === "invalid") event.preventDefault();
+    setInvalidState(parsed.status === "invalid" ? parsed : undefined);
+  }
 
   const errors = state.status === "invalid" ? state.errors : {};
   const generalError = !isPending && state.status === "error" ? state.message : undefined;
@@ -33,6 +43,7 @@ export function InterviewSessionForm() {
       <form
         ref={formRef}
         action={formAction}
+        onSubmit={validateBeforeSubmit}
         noValidate
         className="grid grid-cols-1 gap-6 lg:grid-cols-2"
       >

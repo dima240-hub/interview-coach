@@ -35,7 +35,7 @@ export function MockInterview({ context }: MockInterviewProps) {
 
   function sendAnswer(formData: FormData) {
     const answer = readText(formData, "answer").trim();
-    if (answer && canSend) sendMessage({ text: answer });
+    if (answer && canSend) void sendMessage({ text: answer });
   }
 
   function sendOnEnter(event: KeyboardEvent<HTMLTextAreaElement>) {
