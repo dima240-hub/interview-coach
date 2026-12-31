@@ -43,7 +43,7 @@ export function isMockInterviewComplete(messages: MockInterviewUIMessage[]): boo
 
 export function progressHint(questionCount: number, messages: MockInterviewUIMessage[]): string {
   const { questionIndex, answersLeft } = interviewProgress(
-    messages.map(({ role, metadata }) => ({ role, questionIndex: metadata?.questionIndex })),
+    messages.map(({ role, metadata }) => ({ role, ...metadata })),
   );
   const number = questionIndex + 1;
   const next =

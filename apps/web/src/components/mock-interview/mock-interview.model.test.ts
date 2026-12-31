@@ -46,8 +46,15 @@ describe("progressHint", () => {
     parts: [{ type: "text", text: "Let's begin. Why React?" }],
   };
 
+  const clarification: MockInterviewUIMessage = {
+    ...opening,
+    id: "clarification",
+    metadata: { questionIndex: 0, isClarification: true },
+  };
+
   it.each([
     { messages: [opening], left: 2 },
+    { messages: [opening, answer, clarification], left: 2 },
     { messages: [opening, answer], left: 1 },
     { messages: [opening, answer, answer], left: 0 },
   ])("shows $left Answers left and which Interview Question comes next", ({ messages, left }) => {

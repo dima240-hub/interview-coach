@@ -48,8 +48,8 @@ const reply = (call: ModelCall): Response => {
   const outputFields = call.responseFormat?.schema?.properties;
   if (outputFields?.questions) return generatedObject({ questions });
   if (outputFields?.items) return generatedObject(feedback);
-  if (outputFields?.answerKind) {
-    return generatedObject({ answerKind: "attempt", followUp: null, transition: "Thank you." });
+  if (outputFields?.messageKind) {
+    return generatedObject({ messageKind: "attempt", followUp: null, transition: "Thank you." });
   }
   throw new Error("The e2e gateway got a call it does not know.");
 };

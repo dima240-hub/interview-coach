@@ -39,6 +39,26 @@ function item(
 }
 
 describe("generateFeedback", () => {
+  it("labels a Clarification and its request in the transcript", async () => {
+    const model = mockModel({ summary, items: [item(1, 3), item(2, 3), item(3, 3)] });
+
+    await generateFeedback(
+      context,
+      [
+        messages[0],
+        { role: "user", content: "In my app?" },
+        { role: "assistant", content: "I mean in your own app.", isClarification: true },
+        messages[1],
+      ],
+      model,
+    );
+
+    const transcript = JSON.stringify(model.doGenerateCalls[0].prompt);
+    expect(transcript).toContain("Candidate (request for Clarification): In my app?");
+    expect(transcript).toContain("Interviewer (Clarification): I mean in your own app.");
+    expect(transcript).toContain("Candidate: When state or props change.");
+  });
+
   it("returns the summary, each Interview Question with its Score, Strengths, Weak Points and Model Answer, and the average as Overall Score", async () => {
     const model = mockModel({
       summary,

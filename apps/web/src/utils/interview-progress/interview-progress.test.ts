@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { interviewProgress } from "./interview-progress";
 
 const interviewer = (questionIndex: number) => ({ role: "assistant", questionIndex });
+const clarification = { ...interviewer(0), isClarification: true };
 const answer = { role: "user" };
 
 describe("interviewProgress", () => {
@@ -18,6 +19,18 @@ describe("interviewProgress", () => {
       messages: [interviewer(0), answer, interviewer(0), answer],
       questionIndex: 0,
       answersLeft: 0,
+    },
+    {
+      state: "a clarification of the Interview Question",
+      messages: [interviewer(0), answer, clarification],
+      questionIndex: 0,
+      answersLeft: 2,
+    },
+    {
+      state: "a clarification of the Follow-up",
+      messages: [interviewer(0), answer, interviewer(0), answer, clarification],
+      questionIndex: 0,
+      answersLeft: 1,
     },
     {
       state: "the next Interview Question",

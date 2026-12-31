@@ -1,14 +1,16 @@
 import { z } from "zod";
 
-const answerKindSchema = z.enum(["attempt", "dontKnow", "unclear"]);
+const messageKindSchema = z.enum(["attempt", "dontKnow", "clarificationRequest", "unclear"]);
 
-// followUp and transition are used only for an attempt; the server words every other reply.
+// followUp and transition are used only for an attempt.
 export const interviewerReplySchema = z.object({
-  answerKind: answerKindSchema,
+  messageKind: messageKindSchema,
   followUp: z.string().trim().nullable(),
-  transition: z.string().trim().min(1),
+  transition: z.string().trim().nullable(),
 });
 
-export type AnswerKind = z.infer<typeof answerKindSchema>;
+export const clarificationReplySchema = z.object({ clarification: z.string().trim().min(1) });
+
+export type MessageKind = z.infer<typeof messageKindSchema>;
 
 export type InterviewerReply = z.infer<typeof interviewerReplySchema>;

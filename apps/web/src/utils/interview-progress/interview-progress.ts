@@ -1,10 +1,10 @@
 import { ANSWERS_PER_INTERVIEW_QUESTION } from "@/constants/mock-interview";
-import { countAnswers } from "@/utils/answer-count";
+import { type CountedMessage, countAnswers } from "@/utils/message-count";
 
 export type InterviewProgress = { questionIndex: number; answersLeft: number };
 
 export function interviewProgress(
-  messages: { role: string; questionIndex?: number }[],
+  messages: (CountedMessage & { questionIndex?: number })[],
 ): InterviewProgress {
   const questionIndex =
     messages.findLast((message) => message.questionIndex !== undefined)?.questionIndex ?? 0;

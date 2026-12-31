@@ -7,10 +7,13 @@ import {
 } from "@/constants/mock-interview";
 import { INTERVIEW_QUESTION_COUNT, interviewQuestionSchema } from "@/schemas/interview-question";
 import { interviewSessionInputSchema } from "@/schemas/interview-session-input";
-import { countAnswers } from "@/utils/answer-count";
+import { countAnswers, countClarifications } from "@/utils/message-count";
 import { requiredText } from "@/utils/zod";
 
 export const MAX_ANSWERS = INTERVIEW_QUESTION_COUNT * ANSWERS_PER_INTERVIEW_QUESTION;
+
+// One for each Interview Question and each Follow-up, so one for each Answer.
+const MAX_CLARIFICATIONS = MAX_ANSWERS;
 
 export const answerSchema = requiredText("Answer", ANSWER_MIN_LENGTH, ANSWER_MAX_LENGTH);
 
@@ -28,11 +31,12 @@ const interviewerMetadataSchema = z.object({
     .min(0)
     .max(INTERVIEW_QUESTION_COUNT - 1),
   endsMockInterview: z.boolean().optional(),
+  isClarification: z.boolean().optional(),
 });
 
 export type MockInterviewUIMessage = UIMessage<z.infer<typeof interviewerMetadataSchema>>;
 
-// Accepts the UI messages useChat sends and keeps only their text and questionIndex.
+// Accepts the UI messages useChat sends and keeps only their text, questionIndex and isClarification.
 const mockInterviewMessageSchema = z
   .object({
     role: z.enum(["user", "assistant"]),
@@ -44,7 +48,10 @@ const mockInterviewMessageSchema = z
     content: parts
       .flatMap((part) => (part.type === "text" && part.text !== undefined ? [part.text] : []))
       .join(""),
-    ...(role === "assistant" && { questionIndex: metadata?.questionIndex }),
+    ...(role === "assistant" && {
+      questionIndex: metadata?.questionIndex,
+      isClarification: metadata?.isClarification,
+    }),
   }))
   .refine(({ role, content }) => role !== "user" || answerSchema.safeParse(content).success, {
     message: "Invalid Answer.",
@@ -60,6 +67,9 @@ export const mockInterviewRequestSchema = z.object({
     .min(1)
     .refine((messages) => countAnswers(messages) <= MAX_ANSWERS, {
       message: `A Mock Interview has at most ${MAX_ANSWERS} Answers.`,
+    })
+    .refine((messages) => countClarifications(messages) <= MAX_CLARIFICATIONS, {
+      message: `A Mock Interview has at most ${MAX_CLARIFICATIONS} Clarifications.`,
     }),
 });
 
