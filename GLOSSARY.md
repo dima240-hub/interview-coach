@@ -1,6 +1,6 @@
 # AI Interview Coach
 
-Helps a candidate prepare for a technical job interview by practising against a specific job, using their own CV.
+Helps a candidate prepare for a technical job interview by practising with questions tailored to their own CV.
 
 ## Language
 
@@ -12,20 +12,12 @@ _Avoid_: Applicant, user (in product copy)
 The text describing the Candidate's experience, skills and education.
 _Avoid_: Resume, profile
 
-**Job Description**:
-The text of the advertisement for the role the Candidate is applying for.
-_Avoid_: Job posting, job ad, JD
-
-**Job Title**:
-The short name of the role in the Job Description, such as "Senior Frontend Developer".
-_Avoid_: Position, role name
-
 **Interview Session**:
-One round of preparation for a single job: a CV and a Job Description turned into questions, a mock interview and feedback.
+One round of preparation: a CV turned into questions, a mock interview and feedback.
 _Avoid_: Interview, session, practice
 
 **Interview Question**:
-A question generated for an Interview Session from the CV and the Job Description, with a category (technical, behavioral or experience) and a difficulty (easy, medium or hard).
+A question generated for an Interview Session from the CV, with a category (technical, behavioral or experience) and a difficulty (easy, medium or hard).
 _Avoid_: Question (alone), prompt (a prompt is what we send to the model)
 
 **What They Look For**:
@@ -47,3 +39,27 @@ _Avoid_: Response, reply, message
 **Follow-up**:
 A short extra question the Interviewer asks about the Candidate's Answer. It is not an Interview Question.
 _Avoid_: Probe, sub-question
+
+**Feedback**:
+The assessment of a completed Mock Interview, given once per Interview Session: a Score, Strengths, Weak Points and a Model Answer for each Interview Question, plus an Overall Score and a short summary.
+_Avoid_: Evaluation, review, report, grade
+
+**Overall Score**:
+The average of the Scores of all Interview Questions in a Feedback.
+_Avoid_: Total score, final grade
+
+**Score**:
+A whole number from 1 (missing) to 5 (excellent) for how well the Candidate handled an Interview Question.
+_Avoid_: Grade, rating, mark
+
+**Strength**:
+Something the Candidate's Answers to an Interview Question did well.
+_Avoid_: Positive, highlight, good point
+
+**Weak Point**:
+Something the Candidate's Answers to an Interview Question missed or got wrong.
+_Avoid_: Mistake, gap, issue
+
+**Model Answer**:
+An example of a strong Answer to an Interview Question, shown in the Feedback.
+_Avoid_: Ideal answer, correct answer, What They Look For

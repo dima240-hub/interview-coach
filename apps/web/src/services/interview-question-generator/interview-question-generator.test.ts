@@ -1,17 +1,15 @@
 import { NoObjectGeneratedError } from "ai";
-import { MockLanguageModelV4 } from "ai/test";
 import { describe, expect, it } from "vitest";
 import {
   INTERVIEW_QUESTION_TEXT_MAX_LENGTH,
   WHAT_THEY_LOOK_FOR_MAX_LENGTH,
 } from "@/constants/interview-question";
 import type { InterviewSessionInput } from "@/schemas/interview-session-input";
+import { mockModel } from "@/test/mock-model";
 import { generateInterviewQuestions } from "./interview-question-generator";
 
 const input: InterviewSessionInput = {
   cv: "Frontend developer with five years of React and TypeScript.",
-  jobTitle: "Senior Frontend Developer",
-  jobDescription: "We are looking for a frontend developer to build our web app.",
 };
 
 const technicalQuestion = {
@@ -31,20 +29,6 @@ const experienceQuestion = {
   text: "Which TypeScript project are you most proud of?",
   whatTheyLookFor: "Ownership of a real project and the impact it had.",
 };
-
-function mockModel(output: unknown) {
-  return new MockLanguageModelV4({
-    doGenerate: async () => ({
-      content: [{ type: "text", text: JSON.stringify(output) }],
-      finishReason: { unified: "stop", raw: undefined },
-      usage: {
-        inputTokens: { total: 10, noCache: 10, cacheRead: undefined, cacheWrite: undefined },
-        outputTokens: { total: 20, text: 20, reasoning: undefined },
-      },
-      warnings: [],
-    }),
-  });
-}
 
 describe("generateInterviewQuestions", () => {
   it("returns 3 easy Interview Questions sorted technical, behavioral, experience", async () => {
@@ -115,7 +99,7 @@ describe("generateInterviewQuestions", () => {
     await expect(generateInterviewQuestions(input, model)).rejects.toThrow(NoObjectGeneratedError);
   });
 
-  it("sends the CV and the Job Description to the model inside their tags", async () => {
+  it("sends the CV to the model inside its tags", async () => {
     const model = mockModel({
       questions: [technicalQuestion, behavioralQuestion, experienceQuestion],
     });
@@ -127,6 +111,5 @@ describe("generateInterviewQuestions", () => {
       .map((part) => (part.type === "text" ? part.text : ""))
       .join("\n");
     expect(userText).toContain(`<cv>\n${input.cv}\n</cv>`);
-    expect(userText).toContain(`<job_description>\n${input.jobDescription}\n</job_description>`);
   });
 });

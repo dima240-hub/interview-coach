@@ -4,11 +4,11 @@ This file gives Claude context for working in this repository.
 
 ## Project overview
 
-**AI Interview Coach** helps candidates prepare for technical job interviews. The user pastes or uploads their CV and a job description, and the app:
+**AI Interview Coach** helps candidates prepare for technical job interviews. The user pastes or uploads their CV, and the app:
 
 1. Generates tailored interview questions (technical, behavioral, experience-based).
-2. Runs a mock interview as a streaming chat.
-3. Returns structured feedback: scores per category, weak points, a model answer.
+2. Runs a mock interview as a chat.
+3. Returns structured feedback: a score, strengths, weak points and a model answer for each question, plus an overall score and a summary.
 4. Stores session history and shows progress over time.
 5. On mobile, turns mistakes into flashcards for practice on the go.
 
@@ -59,7 +59,8 @@ interview-coach/
 │   │   ├── src/types/       # shared TS types, no runtime code
 │   │   ├── src/constants/   # shared fixed values
 │   │   ├── src/utils/       # small pure helpers, no external services
-│   │   ├── e2e/             # Playwright specs (*.spec.ts), one per user flow + axe checks
+│   │   ├── src/test/        # helpers and fixtures shared by unit tests
+│   │   ├── e2e/             # Playwright specs (*.spec.ts), one per user flow + axe checks; support/ fakes the AI gateway
 │   │   └── prisma/          # schema.prisma, migrations
 │   └── mobile/              # Expo app (later phase)
 ├── packages/
@@ -142,7 +143,7 @@ CI runs pnpm directly, not `make`: building the image on every run would be slow
 - **Hooks:** one per file, `src/hooks/use-<name>.ts`.
 - **Module folders:** each module in `src/utils/`, `src/lib/` and `src/services/` has its own folder `<kind>/<name>/`: `<name>.ts`, its `<name>.test.ts`, and an `index.ts` that re-exports it, so imports read `@/<kind>/<name>`. `src/hooks/`, `src/schemas/`, `src/constants/`, `src/types/` and `src/prompts/` stay flat files.
 - **Shared code outside components**, by kind: `src/schemas/` Zod schemas, `src/types/` types only, `src/constants/` fixed values, `src/utils/` pure helpers, `src/lib/` only integrations with outside services (AI, DB, auth), `src/services/` server-only feature use cases built on `src/lib/` (what we ask the AI or the DB for a feature), `src/prompts/` typed prompt functions (move to `packages/shared` in step 8). Code used by a single component stays in its `<name>.model.ts`.
-- **Tests:** `<file>.test.ts` next to the file under test. E2e specs are the exception: `e2e/<flow>.spec.ts`, since they test flows, not one file.
+- **Tests:** `<file>.test.ts` next to the file under test. E2e specs are the exception: `e2e/<flow>.spec.ts`, since they test flows, not one file. Helpers and fixtures shared by unit tests live in `src/test/`.
 - **Route folders** in `src/app/` hold only Next.js route files (`page.tsx`, `layout.tsx`, `route.ts`, ...); UI lives in `src/components/`.
 - **Imports:** use the `@/*` alias inside `apps/web`.
 - **Comments:** don't add them by default. Clear names and small functions should explain the code. Comment only code that is genuinely hard to follow (a non-obvious algorithm, a workaround, a surprising constraint), and say why, not what. At most 2 lines each.
@@ -154,7 +155,7 @@ CI runs pnpm directly, not `make`: building the image on every run would be slow
 - **API keys live only on the server** (`.env.local`, route handlers, Server Actions). Never expose them to the browser or the mobile app.
 - **Single entry point for models:** `src/lib/ai/` exports a `getModel()` helper that returns the `AI_MODEL` gateway ID. Other code must not read model config directly. Models go through Vercel AI Gateway, so adding OpenAI later is an env change, not a rewrite.
 - **Structured output:** for questions and feedback, use `generateText` with `Output.object({ schema })` and Zod schemas from `packages/shared` (in `src/schemas/` until step 8).
-- **Streaming:** the mock interview chat uses `streamText` on the server and `useChat` on the client.
+- **Mock interview turns:** the model classifies the answer (an attempt, "I don't know", or unclear for anything else) and, for an attempt, writes a follow-up or a short transition. The code decides what happens next and takes the next question from the list. Turns are checked, then sent to `useChat` whole, not streamed word by word: they are short.
 - **Prompts** live in `src/prompts/` (moving to `packages/shared/prompts/` in step 8) as typed functions, not as inline strings scattered across the code.
 - **Error handling:** every AI call is wrapped in `try/catch`, logged on the server, and shown to the user as a friendly message.
 - **Model IDs** come from `AI_MODEL` in `provider/model` form (e.g. `anthropic/claude-haiku-…`), never hardcoded.
@@ -177,13 +178,12 @@ Keep `apps/web/.env.example` in git with the keys the app reads today, with empt
 ```
 User              id, email, name, createdAt
 Profile           id, userId, cvText, updatedAt
-InterviewSession  id, userId, jobTitle, jobDescription, model,
-                  status (active | completed), createdAt
+InterviewSession  id, userId, model, status (active | completed), createdAt
 Question          id, sessionId, category (technical | behavioral | experience),
                   difficulty (easy | medium | hard), text, whatTheyLookFor
 Message           id, sessionId, role (user | assistant), content, createdAt
-Feedback          id, sessionId, overallScore, scoresByCategory (json),
-                  weakPoints (json), modelAnswer
+Feedback          id, sessionId, overallScore, summary,
+                  items (json, one per question: score, strengths, weakPoints, modelAnswer)
 Flashcard         id, userId, front, back, sourceSessionId, nextReviewAt
 ```
 
@@ -192,10 +192,10 @@ Flashcard         id, userId, front, back, sourceSessionId, nextReviewAt
 Current focus: **frontend + backend running locally.**
 
 1. Monorepo setup + Next.js app running locally
-2. CV + job description form (UI only)
+2. CV form (UI only)
 3. Route handler that validates input with Zod
 4. Connect to Claude and render generated questions
-5. Mock interview chat with streaming
+5. Mock interview chat
 6. Structured feedback at the end of a session
 7. Prisma + PostgreSQL + auth + session history
 8. `packages/shared` with shared schemas and types
