@@ -72,6 +72,22 @@ describe("POST /api/mock-interview", () => {
     expect(await response.text()).toContain('"endsMockInterview":true');
   });
 
+  it("marks a clarification in the reply and reads the mark back from the transcript", async () => {
+    generateTurn.mockResolvedValue({ ...turn, isClarification: true });
+    const clarification = {
+      ...uiMessages[0],
+      metadata: { questionIndex: 0, isClarification: true },
+    };
+
+    const response = await post({
+      context,
+      messages: [uiMessages[0], uiMessages[1], clarification, uiMessages[1]],
+    });
+
+    expect(await response.text()).toContain('"isClarification":true');
+    expect(generateTurn.mock.calls[0][1][2]).toMatchObject({ isClarification: true });
+  });
+
   it("passes the validated interview context and messages to the Mock Interview service", async () => {
     generateTurn.mockResolvedValue(turn);
 
@@ -161,6 +177,28 @@ describe("POST /api/mock-interview", () => {
       const response = await post({
         context,
         messages: [uiMessages[0], ...conversation.slice(0, -1)],
+      });
+
+      expect(response.status).toBe(status);
+      expect(generateTurn).toHaveBeenCalledTimes(serviceCalls);
+    },
+  );
+
+  it.each([
+    { clarifications: 6, status: 200, serviceCalls: 1 },
+    { clarifications: 7, status: 400, serviceCalls: 0 },
+  ])(
+    "returns $status for a request with $clarifications clarifications",
+    async ({ clarifications, status, serviceCalls }) => {
+      generateTurn.mockResolvedValue(turn);
+      const clarified = Array.from({ length: clarifications }, () => [
+        uiMessages[1],
+        { ...uiMessages[0], metadata: { questionIndex: 0, isClarification: true } },
+      ]).flat();
+
+      const response = await post({
+        context,
+        messages: [uiMessages[0], ...clarified, uiMessages[1]],
       });
 
       expect(response.status).toBe(status);

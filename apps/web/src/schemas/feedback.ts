@@ -7,7 +7,7 @@ import {
 } from "@/constants/feedback";
 import { INTERVIEW_QUESTION_COUNT, type InterviewQuestion } from "@/schemas/interview-question";
 import { mockInterviewRequestSchema } from "@/schemas/mock-interview";
-import { countAnswers } from "@/utils/answer-count";
+import { countAnswers } from "@/utils/message-count";
 
 export const feedbackRequestSchema = mockInterviewRequestSchema.refine(
   ({ messages }) => countAnswers(messages) >= 1,

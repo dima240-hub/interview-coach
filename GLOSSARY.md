@@ -40,6 +40,10 @@ _Avoid_: Response, reply, message
 A short extra question the Interviewer asks about the Candidate's Answer. It is not an Interview Question.
 _Avoid_: Probe, sub-question
 
+**Clarification**:
+A short sentence in which the Interviewer explains what an Interview Question or a Follow-up means, when the Candidate asks. Each one can be clarified once, and asking does not count as an Answer.
+_Avoid_: Hint, explanation, Follow-up
+
 **Feedback**:
 The assessment of a completed Mock Interview, given once per Interview Session: a Score, Strengths, Weak Points and a Model Answer for each Interview Question, plus an Overall Score and a short summary.
 _Avoid_: Evaluation, review, report, grade
