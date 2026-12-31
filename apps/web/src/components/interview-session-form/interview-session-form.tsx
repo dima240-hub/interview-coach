@@ -1,43 +1,61 @@
 "use client";
 
 import { type SubmitEvent, useActionState, useRef, useState } from "react";
-import { InterviewQuestionList } from "@/components/interview-question-list";
-import { MockInterview } from "@/components/mock-interview";
+import { ErrorAlert } from "@/components/error-alert";
+import { fieldErrorProps } from "@/components/field-error";
+import { FormField } from "@/components/form-field";
+import { InterviewSession } from "@/components/interview-session";
+import { GENERAL_ERROR_MESSAGE } from "@/constants/error";
 import { useFocusFirstInvalidField } from "@/hooks/use-focus-first-invalid-field";
 import {
-  InterviewSessionField,
   type InterviewSessionFormState,
   initialInterviewSessionFormState,
-  interviewSessionFieldErrorProps,
   PENDING_LABEL,
   parseInterviewSessionForm,
 } from "./interview-session-form.model";
 import { submitInterviewSessionForm } from "./interview-session-form-action";
 
+// The action catches its own errors; this one is for a request that never gets an answer.
+async function requestInterviewSession(
+  previousState: InterviewSessionFormState,
+  formData: FormData,
+): Promise<InterviewSessionFormState> {
+  try {
+    return await submitInterviewSessionForm(previousState, formData);
+  } catch {
+    const { values } = parseInterviewSessionForm(formData);
+    return { status: "error", values, message: GENERAL_ERROR_MESSAGE };
+  }
+}
+
 export function InterviewSessionForm() {
   const [actionState, formAction, isPending] = useActionState(
-    submitInterviewSessionForm,
+    requestInterviewSession,
     initialInterviewSessionFormState,
   );
   const formRef = useRef<HTMLFormElement>(null);
   const [invalidState, setInvalidState] = useState<InterviewSessionFormState>();
   const state = invalidState ?? actionState;
-  // Tied to the result it was started for, so a new submit shows a fresh "Start Mock Interview".
-  const [mockInterviewFor, setMockInterviewFor] = useState<InterviewSessionFormState>();
 
   useFocusFirstInvalidField(formRef, state.status === "invalid" ? state.errors : undefined);
 
   // Invalid fields never start the action, so the pending label is not shown for them.
-  function validateBeforeSubmit(event: SubmitEvent<HTMLFormElement>) {
+  const validateBeforeSubmit = (event: SubmitEvent<HTMLFormElement>) => {
     const parsed = parseInterviewSessionForm(new FormData(event.currentTarget));
     if (parsed.status === "invalid") event.preventDefault();
     setInvalidState(parsed.status === "invalid" ? parsed : undefined);
-  }
+  };
 
   const errors = state.status === "invalid" ? state.errors : {};
   const generalError = !isPending && state.status === "error" ? state.message : undefined;
-  const questions = !isPending && state.status === "success" ? state.questions : undefined;
-  const isMockInterviewStarted = mockInterviewFor === state;
+  // Undefined while a new submit is pending, so InterviewSession unmounts and starts fresh.
+  const context =
+    !isPending && state.status === "success"
+      ? { ...state.values, questions: state.questions }
+      : undefined;
+
+  const submitLabel = context ? "Restart Interview Session" : "Start Interview Session";
+
   return (
     <>
       <form
@@ -45,86 +63,32 @@ export function InterviewSessionForm() {
         action={formAction}
         onSubmit={validateBeforeSubmit}
         noValidate
-        className="grid grid-cols-1 gap-6 lg:grid-cols-2"
+        className="flex flex-col gap-6"
       >
-        <InterviewSessionField label="CV" name="cv" error={errors.cv}>
+        <FormField label="CV" name="cv" error={errors.cv}>
           <textarea
             id="cv"
             name="cv"
             rows={14}
             aria-required
-            {...interviewSessionFieldErrorProps("cv", errors.cv)}
+            {...fieldErrorProps("cv", errors.cv)}
             defaultValue={state.values.cv}
-            className="w-full field lg:flex-1"
+            className="w-full field"
           />
-        </InterviewSessionField>
+        </FormField>
 
-        <div className="flex flex-col gap-6">
-          <InterviewSessionField label="Job Title" name="jobTitle" error={errors.jobTitle}>
-            <input
-              id="jobTitle"
-              name="jobTitle"
-              type="text"
-              aria-required
-              {...interviewSessionFieldErrorProps("jobTitle", errors.jobTitle)}
-              defaultValue={state.values.jobTitle}
-              className="w-full field"
-            />
-          </InterviewSessionField>
+        <ErrorAlert message={generalError} />
 
-          <InterviewSessionField
-            label="Job Description"
-            name="jobDescription"
-            error={errors.jobDescription}
-          >
-            <textarea
-              id="jobDescription"
-              name="jobDescription"
-              rows={10}
-              aria-required
-              {...interviewSessionFieldErrorProps("jobDescription", errors.jobDescription)}
-              defaultValue={state.values.jobDescription}
-              className="w-full field"
-            />
-          </InterviewSessionField>
-        </div>
-
-        <div role="alert">
-          {generalError && (
-            <p className="rounded-md border border-error bg-surface px-3 py-2 text-error">
-              {generalError}
-            </p>
-          )}
-        </div>
-
-        <button type="submit" disabled={isPending} className="button-primary lg:col-span-2">
-          {isPending ? PENDING_LABEL : "Start Interview Session"}
+        <button type="submit" disabled={isPending} className="button-primary">
+          {isPending ? PENDING_LABEL : submitLabel}
         </button>
 
         <p aria-live="polite" className="sr-only">
           {isPending ? PENDING_LABEL : ""}
         </p>
-
-        <p role="status" className="text-success lg:col-span-2">
-          {questions ? "Interview Session ready" : ""}
-        </p>
       </form>
 
-      {questions &&
-        (isMockInterviewStarted ? (
-          <MockInterview context={{ ...state.values, questions }} />
-        ) : (
-          <>
-            <InterviewQuestionList questions={questions} />
-            <button
-              type="button"
-              onClick={() => setMockInterviewFor(state)}
-              className="button-primary"
-            >
-              Start Mock Interview
-            </button>
-          </>
-        ))}
+      {context && <InterviewSession context={context} />}
     </>
   );
 }

@@ -1,8 +1,8 @@
 import type { ReactNode } from "react";
 
-export type FormFieldProps<Name extends string = string> = {
+export type FormFieldProps = {
   label: string;
-  name: Name;
+  name: string;
   error: string | undefined;
   children: ReactNode;
 };

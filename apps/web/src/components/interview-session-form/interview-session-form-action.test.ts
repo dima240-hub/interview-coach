@@ -12,8 +12,6 @@ const generate = vi.mocked(generateInterviewQuestions);
 
 const values = {
   cv: "Frontend developer with five years of React and TypeScript. ".repeat(4).trim(),
-  jobTitle: "Senior Frontend Developer",
-  jobDescription: "We are looking for a frontend developer to build our web app. ".repeat(2).trim(),
 };
 
 const questions: InterviewQuestion[] = [
@@ -75,11 +73,7 @@ describe("submitInterviewSessionForm", () => {
   it("passes the trimmed values to the generator", async () => {
     generate.mockResolvedValue(questions);
 
-    await submit({
-      cv: `  ${values.cv}\n`,
-      jobTitle: `\t${values.jobTitle}  `,
-      jobDescription: `\n${values.jobDescription} `,
-    });
+    await submit({ cv: `  ${values.cv}\n` });
 
     expect(generate).toHaveBeenCalledWith(values);
   });
@@ -103,24 +97,6 @@ describe("submitInterviewSessionForm", () => {
     ["cv", "whitespace-only", " \n\t ", "CV is required."],
     ["cv", "below its minimum", "a".repeat(199), "CV must be at least 200 characters."],
     ["cv", "above its maximum", "a".repeat(20_001), "CV must be at most 20,000 characters."],
-    ["jobTitle", "missing", undefined, "Job Title is required."],
-    ["jobTitle", "whitespace-only", "   ", "Job Title is required."],
-    ["jobTitle", "below its minimum", "a", "Job Title must be at least 2 characters."],
-    ["jobTitle", "above its maximum", "a".repeat(101), "Job Title must be at most 100 characters."],
-    ["jobDescription", "missing", undefined, "Job Description is required."],
-    ["jobDescription", "whitespace-only", "\n \n", "Job Description is required."],
-    [
-      "jobDescription",
-      "below its minimum",
-      "a".repeat(99),
-      "Job Description must be at least 100 characters.",
-    ],
-    [
-      "jobDescription",
-      "above its maximum",
-      "a".repeat(10_001),
-      "Job Description must be at most 10,000 characters.",
-    ],
   ] as const)(
     "returns only a %s error without calling the generator when it is %s",
     async (field, _case, value, message) => {
@@ -138,21 +114,4 @@ describe("submitInterviewSessionForm", () => {
       expect(generate).not.toHaveBeenCalled();
     },
   );
-
-  it("returns every field error at once", async () => {
-    const submitted = { cv: "too short", jobTitle: "", jobDescription: "  " };
-
-    const state = await submit(submitted);
-
-    expect(state).toEqual({
-      status: "invalid",
-      values: submitted,
-      errors: {
-        cv: "CV must be at least 200 characters.",
-        jobTitle: "Job Title is required.",
-        jobDescription: "Job Description is required.",
-      },
-    });
-    expect(generate).not.toHaveBeenCalled();
-  });
 });

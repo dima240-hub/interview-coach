@@ -22,7 +22,6 @@
   --color-primary-hover: light-dark(#404040, #d4d4d4);
   --color-focus: light-dark(#171717, #ededed);
   --color-error: light-dark(#b91c1c, #f87171);
-  --color-success: light-dark(#171717, #ededed);
 
   --text-*: initial;
   --text-title: 1.875rem;
@@ -43,7 +42,7 @@
 }
 
 @utility field {
-  @apply resize-y rounded-md border border-border bg-background px-3 py-2 text-foreground hover:border-muted disabled:opacity-60 aria-invalid:border-error aria-invalid:ring-1 aria-invalid:ring-error focus-ring;
+  @apply resize-y rounded-md border border-border bg-background px-3 py-2 text-foreground hover:border-muted disabled:opacity-60 aria-invalid:border-error aria-invalid:ring-1 aria-invalid:ring-error focus-visible:not-aria-invalid:border-focus focus-visible:outline-hidden;
 }
 
 @utility button-primary {

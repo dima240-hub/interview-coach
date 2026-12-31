@@ -1,23 +1,19 @@
-import {
-  createUIMessageStreamResponse,
-  type TextStreamPart,
-  type ToolSet,
-  toUIMessageStream,
-} from "ai";
+import { createUIMessageStream, createUIMessageStreamResponse } from "ai";
 import { GENERAL_ERROR_MESSAGE } from "@/constants/error";
-import { mockInterviewRequestSchema } from "@/schemas/mock-interview-request";
-import { streamInterviewerTurn } from "@/services/mock-interview";
+import { type MockInterviewUIMessage, mockInterviewRequestSchema } from "@/schemas/mock-interview";
+import { generateInterviewerTurn, type InterviewerTurn } from "@/services/mock-interview";
 
-function logAndMaskStreamError(error: unknown): string {
-  console.error("Mock Interview stream failed:", error);
-  return GENERAL_ERROR_MESSAGE;
-}
+const TEXT_ID = "interviewer-text";
 
-// streamText reports its timeout as an abort, which onError and useChat both ignore.
-function abortsAsErrors<TOOLS extends ToolSet>() {
-  return new TransformStream<TextStreamPart<TOOLS>, TextStreamPart<TOOLS>>({
-    transform(part, controller) {
-      controller.enqueue(part.type === "abort" ? { type: "error", error: part.reason } : part);
+// The turn is already complete; it is sent as a stream because that is the format useChat reads.
+function toMessageStream({ text, ...messageMetadata }: InterviewerTurn) {
+  return createUIMessageStream<MockInterviewUIMessage>({
+    execute: ({ writer }) => {
+      writer.write({ type: "start", messageMetadata });
+      writer.write({ type: "text-start", id: TEXT_ID });
+      writer.write({ type: "text-delta", id: TEXT_ID, delta: text });
+      writer.write({ type: "text-end", id: TEXT_ID });
+      writer.write({ type: "finish" });
     },
   });
 }
@@ -30,12 +26,8 @@ export async function POST(request: Request) {
   }
 
   try {
-    const turn = streamInterviewerTurn(result.data.context, result.data.messages);
-    const stream = toUIMessageStream({
-      stream: turn.stream.pipeThrough(abortsAsErrors()),
-      onError: logAndMaskStreamError,
-    });
-    return createUIMessageStreamResponse({ stream });
+    const turn = await generateInterviewerTurn(result.data.context, result.data.messages);
+    return createUIMessageStreamResponse({ stream: toMessageStream(turn) });
   } catch (error) {
     console.error("Mock Interview turn failed:", error);
     return Response.json({ error: GENERAL_ERROR_MESSAGE }, { status: 500 });

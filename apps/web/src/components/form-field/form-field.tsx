@@ -1,15 +1,10 @@
 import { FieldError } from "@/components/field-error";
 import type { FormFieldProps } from "./form-field.model";
 
-export function FormField<Name extends string>({
-  label,
-  name,
-  error,
-  children,
-}: FormFieldProps<Name>) {
+export function FormField({ label, name, error, children }: FormFieldProps) {
   return (
     <div className="flex flex-col gap-2">
-      <label htmlFor={name} className="font-medium">
+      <label htmlFor={name} className="self-start font-medium">
         {label} <span className="font-normal text-muted">(required)</span>
       </label>
       {children}

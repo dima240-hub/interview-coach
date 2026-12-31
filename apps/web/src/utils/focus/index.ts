@@ -1,0 +1,1 @@
+export { isFocusFree } from "./focus";

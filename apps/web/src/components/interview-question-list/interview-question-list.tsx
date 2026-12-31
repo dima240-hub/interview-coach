@@ -1,9 +1,6 @@
 import { useId } from "react";
-import {
-  categoryLabels,
-  difficultyLabels,
-  type InterviewQuestionListProps,
-} from "./interview-question-list.model";
+import { categoryLabels } from "@/constants/interview-question";
+import { difficultyLabels, type InterviewQuestionListProps } from "./interview-question-list.model";
 
 export function InterviewQuestionList({ questions }: InterviewQuestionListProps) {
   const headingId = useId();

@@ -1,6 +1,6 @@
 # AI Interview Coach
 
-Prepare for technical job interviews: paste your CV and a job description, get tailored questions, run a mock interview with Claude, and get structured feedback.
+Prepare for technical job interviews: paste your CV, get questions tailored to it, run a mock interview with Claude, and get structured feedback.
 
 ## Running locally
 
